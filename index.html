@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Joyeux anniversaire</title>
+<meta name="claude:search" content="Carte d'anniversaire interactive en 3D. Un gâteau géant flotte sur l'eau devant un soleil couchant ; on entre son prénom, on lit une lettre, on souffle les bougies au doigt ou avec un bouton, la nuit tombe, puis un feu d'artifice écrit le message et le prénom dans le ciel en musique. Birthday card, 3D cake, fireworks, happy birthday surprise page.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Outfit:wght@400;600&family=Shrikhand&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color-scheme:dark;color:#fff6e9;font:17px/1.45 Outfit,system-ui,sans-serif;background:linear-gradient(#5a1140,#e2485a 45%,#ffc48a 62%,#7d2348 63%,#3b0d30)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+header,footer{position:fixed;left:0;right:0;padding:0 16px;text-align:center;pointer-events:none;transition:opacity 1.2s}
+header{top:clamp(18px,4.5vh,48px)}
+h1{margin:0;font:400 clamp(36px,7.4vw,76px)/1.05 Shrikhand,Georgia,serif;text-shadow:0 3px 0 #7a1440;text-wrap:balance}
+#qui{font:400 clamp(26px,4.4vw,44px)/1.2 Shrikhand,Georgia,serif;color:#5a1140;text-shadow:0 1px 0 #ffe9b8;margin:4px 0 0;overflow-wrap:anywhere}
+footer{bottom:clamp(16px,3.5vh,36px)}
+footer p{margin:0 auto 12px;max-width:44ch;text-shadow:0 1px 6px #2a0820}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bar>*{pointer-events:auto}
+button,input{font:600 16px/1 Outfit,system-ui,sans-serif;height:50px;border-radius:25px;border:0;padding:0 22px}
+button{cursor:pointer;background:#fff1dc;color:#5a1140}
+#go{background:#ffd25e;color:#43092f}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(.97)}
+input{width:170px;background:#43092fd9;color:#fff6e9;border:2px solid #fff1dc99;text-align:center}
+input::placeholder{color:#fff1dccc}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.nuit header{opacity:0}
+.intro header,.intro footer{opacity:0;visibility:hidden}
+#accueil{position:fixed;inset:0;display:none;align-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:#43092fb8}
+.intro.nom #accueil{display:grid;animation:entre .6s both}
+#lettre{position:fixed;inset:0;display:none;padding:20px 16px;overflow-y:auto;background:#43092fb8}
+.intro.mot #lettre{display:grid}
+#papier{margin:auto;width:min(600px,100%);padding:clamp(24px,5vw,48px);background:#fff6e6;color:#43092f;border-radius:4px;box-shadow:0 18px 0 -8px #f0d3ae,0 30px 50px #2a0820aa;animation:entre .8s both}
+#cher:focus{outline:0}
+#papier h2{margin:0 0 16px;font:400 clamp(30px,6vw,44px)/1.1 Shrikhand,Georgia,serif;color:#b81f49;overflow-wrap:anywhere}
+#papier p{margin:0 0 16px;font:500 clamp(23px,3.6vw,27px)/1.35 Caveat,"Segoe Print",cursive;white-space:pre-line;overflow-wrap:anywhere}
+#papier strong{font-weight:700;font-size:1.2em;color:#b81f49}
+#papier button{margin-top:8px;width:100%;height:54px;background:#b81f49;color:#fff}
+#papier :focus-visible{outline-color:#43092f}
+@keyframes entre{from{opacity:0;transform:translateY(40px) rotate(-1.5deg)}}
+#accueil label{font:400 clamp(32px,6.4vw,56px)/1.1 Shrikhand,Georgia,serif;text-shadow:0 3px 0 #7a1440;text-wrap:balance}
+#accueil p{margin:0;max-width:34ch}
+#accueil input,#accueil button{width:min(320px,100%);height:56px;font-size:18px}
+#accueil button{background:#ffd25e;color:#43092f}
+@media(max-width:480px){footer p{font-size:16px;max-width:32ch}#go{order:-1;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="intro nom">
+<canvas id="scene" aria-label="Un gâteau d'anniversaire géant flotte sur l'eau au coucher du soleil"></canvas>
+<header><h1>Joyeux anniversaire</h1><p id="qui"></p></header>
+<form id="accueil">
+  <label for="prenom">Comment tu t’appelles ?</label>
+  <p id="aide">Une surprise t’attend juste derrière.</p>
+  <input id="prenom" maxlength="18" placeholder="Ton prénom" autocomplete="given-name" aria-describedby="aide">
+  <button>Continuer</button>
+</form>
+<section id="lettre" aria-labelledby="cher">
+  <div id="papier">
+    <h2 id="cher" tabindex="-1"></h2>
+    <div id="texte"></div>
+    <button id="suite">Voir ma surprise</button>
+  </div>
+</section>
+<footer>
+  <p id="info" aria-live="polite">Fais un vœu, puis passe le doigt sur les flammes pour les souffler.</p>
+  <div class="bar">
+    <button id="go">Souffler les bougies</button>
+    <button id="son" aria-pressed="true">Couper le son</button>
+    <button id="relire">Relire la lettre</button>
+  </div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// Laisse vide : la page demande le prénom à l'ouverture. Rempli, il est affiché directement, sans question.
+const PRENOM = '';
+
+// ↓ TON TEXTE : une ligne vide sépare deux paragraphes, **texte** met en gras, {prenom} est remplacé par son prénom.
+const MESSAGE = `
+**Joyeux anniversaire, ma vieille . ❤️**
+
+Aujourd'hui est un jour particulier, parce qu'il marque la naissance d'une personne qui, sans forcément s'en rendre compte, a pris une place immense dans mon cœur.
+
+Je pourrais te souhaiter la santé, le bonheur, la réussite et tout ce que la vie a de plus beau, mais même tous les mots du monde me sembleraient insuffisants pour exprimer ce que je te souhaite réellement.
+
+Tu es cette personne dont la simple présence peut embellir une journée, dont le sourire peut apaiser bien des pensées et dont l'existence rend certaines choses beaucoup plus belles.
+
+Je ne sais pas ce que l'avenir nous réserve, ni combien de pages il nous reste à écrire ensemble, mais s'il y a une chose que je souhaite profondément, c'est d'avoir encore la chance de te voir sourire, de célébrer tes victoires, de te soutenir dans tes moments difficiles et de partager avec toi ces petits instants qui finissent par devenir les plus beaux souvenirs.
+
+Je veux que tu saches que tu n'es pas simplement une personne que j'aime avoir dans ma vie. Tu es une personne dont je remercie Allah pour l'existence. Et en ce jour qui est le tien, je prie pour qu'Il protège ton cœur, illumine ton chemin, exauce tes plus belles prières et t'accorde un bonheur bien plus grand que tout ce que tu peux imaginer.
+
+Si je pouvais te faire un cadeau à la hauteur de ce que tu représentes pour moi, je t'offrirais la possibilité de te voir à travers mes yeux, ne serait-ce qu'un instant. Tu comprendrais alors pourquoi tu es aussi spéciale à mes yeux.
+
+**Joyeux anniversaire, ma précieuse.** ❤️
+
+Continue de briller, de sourire et d'être cette personne merveilleuse que j'ai la chance de connaître. Et n'oublie jamais qu'il existe quelqu'un qui te souhaite sincèrement le meilleur, aujourd'hui, demain et pour tous les jours à venir.
+
+Je t'aime. ❤️
+`;
+
+const $ = id => document.getElementById(id), T = window.THREE;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
+const C = h => new T.Color(h).convertSRGBToLinear();
+
+/* ---------- Prénom ---------- */
+let nom = PRENOM;
+if (!nom) try { nom = localStorage.getItem('anniv-prenom-valide') || '' } catch {}
+const montreNom = () => $('qui').textContent = nom;
+montreNom();
+$('prenom').oninput = e => { nom = e.target.value.trim(); montreNom() };
+$('accueil').onsubmit = e => {
+  e.preventDefault();
+  if (!nom) { $('aide').textContent = 'Écris ton prénom pour ouvrir ta surprise.'; return $('prenom').focus() }
+  try { localStorage.setItem('anniv-prenom-valide', nom) } catch {}
+  audio(); $('accueil').remove(); lettre();
+};
+// Prénom déjà validé (ou fixé plus haut) : on ne le redemande plus.
+if (nom) { $('accueil').remove(); lettre() }
+function lettre() {
+  $('cher').textContent = `${nom},`;
+  $('texte').replaceChildren(...MESSAGE.trim().split(/\n\s*\n/).map(t => {
+    const p = document.createElement('p'); // **texte** passe en gras
+    t.replaceAll('{prenom}', nom).split('**').forEach((x, i) => {
+      if (!x) return; const b = document.createElement(i % 2 ? 'strong' : 'span'); b.textContent = x; p.append(b);
+    });
+    return p;
+  }));
+  document.body.classList.remove('nom'); document.body.classList.add('intro', 'mot');
+  $('lettre').scrollTop = 0; $('cher').focus({ preventScroll: true });
+}
+$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('go').focus({ preventScroll: true }) };
+$('relire').onclick = lettre;
+
+/* ---------- Son ---------- */
+let ac, master, sonOn = true, prochaine = 0;
+function audio() {
+  if (!ac) try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = sonOn ? .5 : 0;
+    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+  } catch { return }
+  ac.resume?.().catch(() => {});
+}
+function note(f, t, d, v = .2) {
+  for (const [m, g] of [[1, 1], [2, .35], [4.01, .16]]) {
+    const o = ac.createOscillator(), a = ac.createGain();
+    o.frequency.value = f * m; o.type = 'sine';
+    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v * g, t + .008);
+    a.gain.exponentialRampToValueAtTime(.0004, t + d / Math.sqrt(m));
+    o.connect(a); a.connect(master); o.start(t); o.stop(t + d + .05);
+  }
+}
+function souffle(d, f, v, type = 'lowpass') {
+  if (!ac) return;
+  const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; q.type = type; q.frequency.value = f; g.gain.value = v;
+  s.connect(q); q.connect(g); g.connect(master); s.start();
+}
+const midi = m => 440 * 2 ** ((m - 69) / 12);
+// [note, durée en temps, basse]
+const AIR = [[67,.75],[67,.25],[69,1,48],[67,1],[72,1],[71,2,43],[67,.75],[67,.25],[69,1,43],[67,1],[74,1],[72,2,48],
+  [67,.75],[67,.25],[79,1,48],[76,1],[72,1],[71,1,41],[69,1],[77,.75],[77,.25],[76,1,48],[72,1],[74,1,43],[72,3,48]];
+let voix = [];
+function musique() {
+  if (!ac || ac.currentTime < prochaine) return;
+  let t = ac.currentTime + .15; const b = .5;
+  for (const [m, d, bas] of AIR) {
+    note(midi(m + 12), t, 1.6, .17);
+    if (bas) [0, 7, 12, 16].forEach((k, i) => note(midi(bas + k), t + i * .07, 2.2, .08));
+    t += d * b;
+  }
+  prochaine = t + 2.5;
+}
+$('son').onclick = () => {
+  sonOn = !sonOn; audio(); if (master) master.gain.value = sonOn ? .5 : 0;
+  $('son').textContent = sonOn ? 'Couper le son' : 'Remettre le son'; $('son').setAttribute('aria-pressed', sonOn);
+};
+
+/* ---------- Scène ---------- */
+let gl;
+try { gl = new T.WebGLRenderer({ canvas: $('scene'), antialias: true }) } catch {}
+if (!gl) {
+  $('info').textContent = "Ce navigateur n'affiche pas la 3D, mais le cœur y est : très belle journée à toi !";
+  $('go').hidden = $('son').hidden = true;
+} else {
+gl.outputEncoding = T.sRGBEncoding;
+const scene = new T.Scene(), monde = new T.Group(), cam = new T.PerspectiveCamera(40, 1, .5, 400);
+scene.add(monde);
+const U = { t: { value: 0 }, n: { value: 0 }, S: { value: 1 }, flip: { value: 1 } };
+
+/* Ciel : crépuscule vers nuit, soleil et étoiles */
+const ciel = new T.Mesh(new T.SphereGeometry(200, 48, 32), new T.ShaderMaterial({
+  side: T.BackSide, depthWrite: false, uniforms: U,
+  vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 d;uniform float t,n;
+  float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}
+  void main(){vec3 v=normalize(d);float y=max(v.y,0.);
+  vec3 a=mix(vec3(1.,.78,.52),vec3(.94,.36,.36),smoothstep(0.,.16,y));a=mix(a,vec3(.36,.07,.27),smoothstep(.12,.55,y));
+  vec3 b=mix(vec3(.10,.36,.38),vec3(.015,.10,.14),smoothstep(0.,.34,y));b=mix(b,vec3(.008,.04,.07),smoothstep(.3,.8,y));
+  vec3 s=normalize(vec3(0.,.10-n*.34,-1.));float r=distance(v,s);
+  a+=vec3(1.,.5,.2)*.30*exp(-r*5.);a=mix(a,mix(vec3(1.,.93,.70),vec3(1.,.70,.42),smoothstep(-.16,.16,s.y-v.y)),1.-smoothstep(.168,.171,r));
+  vec3 c=mix(a,b,smoothstep(0.,1.,n));
+  vec3 q=v*95.,i=floor(q);float k=h(i);float e=length(fract(q)-.5);
+  c+=step(.985,k)*smoothstep(.32,.0,e)*n*(.55+.45*sin(t*2.+k*900.))*smoothstep(.03,.25,y);
+  gl_FragColor=vec4(c,1.);}`
+}));
+monde.add(ciel);
+
+/* Collines lointaines */
+const collines = [[-120, 11, '#c9485c', '#0c3a42', 3], [-95, 6.5, '#8d2650', '#06262e', 8]].map(([z, h, j, n, g]) => {
+  const s = new T.Shape(); s.moveTo(-170, -1);
+  for (let x = -170; x <= 170; x += 2) {
+    const bord = .25 + .75 * Math.min(1, Math.abs(x) / 55);
+    s.lineTo(x, h * bord * (.55 + .28 * Math.sin(x * .05 + g) + .17 * Math.sin(x * .13 + g * 2)));
+  }
+  s.lineTo(170, -1);
+  const m = new T.Mesh(new T.ShapeGeometry(s), new T.MeshBasicMaterial()); m.position.z = z; monde.add(m);
+  return { m, j: C(j), n: C(n) };
+});
+
+/* Lumières */
+const hemi = new T.HemisphereLight(C('#ffd9c2'), C('#8d2650'), .85), face = new T.DirectionalLight(C('#ffe3cf'), .75), dos = new T.DirectionalLight(C('#ff9a55'), 1.5);
+face.position.set(-9, 12, 16); dos.position.set(6, 7, -18);
+const feu = new T.PointLight(C('#ffb347'), 0, 24, 1.6), flash = new T.PointLight(0xffffff, 0, 130, 1);
+feu.position.set(0, 9.6, 1.5); flash.position.set(0, 24, 8);
+monde.add(hemi, face, dos, feu, flash);
+
+/* Gâteau */
+const gateau = new T.Group(); monde.add(gateau);
+const mat = (c, r = .55, o = {}) => new T.MeshStandardMaterial({ color: C(c), roughness: r, ...o });
+const lathe = (pts, m, seg = 96) => new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), seg), m);
+const creme = mat('#fff1dc', .6), or = mat('#e9b04a', .3, { metalness: .35 });
+const M4 = new T.Matrix4(), QQ = new T.Quaternion(), VP = new T.Vector3(), VS = new T.Vector3();
+function semis(geo, m, liste, couleur) {
+  const im = new T.InstancedMesh(geo, m, liste.length);
+  liste.forEach(([x, y, z, s = 1, ry = 0], i) => {
+    im.setMatrixAt(i, M4.compose(VP.set(x, y, z), QQ.setFromEuler(new T.Euler(0, ry, 0)), VS.set(s, s, s)));
+    if (couleur) im.setColorAt(i, C(couleur[i % couleur.length]));
+  });
+  im.frustumCulled = false; gateau.add(im); return im;
+}
+const anneau = (n, r, y, s, ph = 0) => Array.from({ length: n }, (_, i) => { const a = (i + ph) / n * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r, s, -a] });
+
+// Plateau festonné posé sur l'eau
+gateau.add(lathe([[0, .1], [5.2, .05], [6.1, .45], [6.25, .7], [6.1, .78], [5.3, .6], [0, .6]], creme));
+semis(new T.SphereGeometry(.26, 16, 12), or, anneau(44, 6.18, .68, 1));
+
+const ETAGES = [[4.3, 2.5, .6, '#ef6f86', '#fff1dc', 9], [3.05, 2.1, 3.1, '#fff1dc', '#d92c55', 7], [1.9, 1.8, 5.2, '#2fa39a', '#fff1dc', 5]];
+ETAGES.forEach(([r, h, y, corps, glace, k]) => {
+  const b = lathe([[0, 0], [r, 0], [r, h - .2], [r - .1, h], [0, h]], mat(corps, .7)); b.position.y = y; gateau.add(b);
+  const g = new T.PlaneGeometry(1, 1, 220, 22), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const a = (p.getX(i) + .5) * TAU - Math.PI / 2, s = .5 - p.getY(i);
+    const coul = .34 + h * .36 * (.5 + .5 * Math.sin(a * k * 2 + Math.sin(a * 3))) ** 2 * (.65 + .35 * Math.sin(a * 5 + 1));
+    let rr, yy;
+    if (s < .3) { rr = (r - .12) * s / .3; yy = h + .1 }
+    else if (s < .5) { const q = (s - .3) / .2 * Math.PI / 2; rr = r - .12 + .22 * Math.sin(q); yy = h - .12 + .22 * Math.cos(q) }
+    else { const q = (s - .5) / .5; rr = r + .1 * Math.sqrt(Math.max(0, 1 - q ** 6)); yy = h - .12 - coul * q }
+    p.setXYZ(i, Math.cos(a) * rr, y + yy, Math.sin(a) * rr);
+  }
+  g.computeVertexNormals();
+  gateau.add(new T.Mesh(g, mat(glace, .35, { side: T.DoubleSide })));
+  semis(new T.SphereGeometry(.15, 14, 10), glace === '#d92c55' ? mat('#d92c55', .4) : creme, anneau(Math.round(r * 19), r + .06, y + .13, 1));
+});
+// Rosettes de chantilly et cerises
+const rosette = new T.LatheGeometry([[0, 0], [.3, 0], [.34, .1], [.27, .2], [.25, .24], [.2, .32], [.17, .35], [.1, .45], [0, .56]].map(p => new T.Vector2(...p)), 14);
+semis(rosette, creme, [...anneau(26, 3.95, 3.18, 1), ...anneau(18, 2.7, 5.28, .95), ...anneau(12, 1.62, 7.08, .8)]);
+semis(new T.SphereGeometry(.2, 18, 14), mat('#c3123b', .18), [...anneau(13, 3.95, 3.75, 1), ...anneau(9, 2.7, 5.8, .95)]);
+
+// Bougies
+const spots = [...anneau(13, 3.45, 3.18, 1, .5), ...anneau(9, 2.24, 5.28, 1, .5), ...anneau(6, 1.0, 7.08, 1), [0, 7.08, 0, 1.25]];
+const ct = document.createElement('canvas'); ct.width = ct.height = 64;
+{ const x = ct.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#ffffff'; x.fillStyle = '#e9a7b4';
+  for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(64, i * 32 + 32); x.lineTo(64, i * 32 + 46); x.lineTo(0, i * 32 + 14); x.fill() } }
+const raye = new T.CanvasTexture(ct); raye.wrapS = raye.wrapT = T.RepeatWrapping; raye.repeat.set(1, 2); raye.encoding = T.sRGBEncoding;
+const cire = new T.CylinderGeometry(.085, .085, 1.05, 14); cire.translate(0, .52, 0);
+semis(cire, new T.MeshStandardMaterial({ map: raye, roughness: .5 }), spots, ['#ffffff', '#ffd25e', '#7fd6cc']);
+const meche = new T.CylinderGeometry(.018, .018, .16, 6); meche.translate(0, 1.11, 0);
+semis(meche, mat('#33201c'), spots);
+
+const vPoint = (corps) => `uniform float t,n,S;attribute float a,b;varying float va,vb;void main(){va=a;vb=b;vec3 p=position;float z=1.;${corps}vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=z*S/-m.z;}`;
+const points = (attrs, vs, fs, u = U, add = true) => {
+  const g = new T.BufferGeometry();
+  for (const k in attrs) g.setAttribute(k, new T.BufferAttribute(attrs[k][0], attrs[k][1]));
+  const p = new T.Points(g, new T.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending }));
+  p.frustumCulled = false; return p;
+};
+// Flammes (a : intensité, b : graine)
+const N = spots.length, fPos = new Float32Array(N * 3), fA = new Float32Array(N).fill(1), fB = Float32Array.from({ length: N }, () => rnd(10));
+spots.forEach(([x, y, z, s], i) => fPos.set([x, y + 1.4 * s, z], i * 3));
+const flammes = points({ position: [fPos, 3], a: [fA, 1], b: [fB, 1] }, vPoint('z=1.9*a;'),
+  `uniform float t,flip;varying float va,vb;void main(){if(va<.02)discard;vec2 p=(gl_PointCoord-.5)*2.;p.y*=-flip;
+  p.x+=(sin(t*9.+vb*7.)+.5*sin(t*17.+vb*3.))*.035*(p.y+.6);
+  float glow=exp(-dot(p,p)*5.)*.42*(1.-smoothstep(.7,1.,length(p)));
+  float y=(p.y+.36)/.86;float w=.17*sqrt(max(0.,y))*(1.-y)*2.1;float f=step(0.,y)*step(y,1.)*smoothstep(w,w*.45,abs(p.x));
+  vec3 c=mix(vec3(1.,.42,.08),vec3(1.,.93,.62),smoothstep(w,.0,abs(p.x))*(1.-y*.6));
+  gl_FragColor=vec4(c*f*1.2+vec3(1.,.55,.18)*glow,1.);}`);
+gateau.add(flammes);
+
+// Cadeaux au pied du gâteau
+[[-4.95, 1.9, 1.15, '#ffd25e', '#d92c55', .4], [5.0, 1.6, 1.3, '#2fa39a', '#fff1dc', -.3], [4.1, 3.5, .8, '#fff1dc', '#d92c55', .9], [-3.8, 3.75, .85, '#d92c55', '#ffd25e', -.5]].forEach(([x, z, s, c, r, ry]) => {
+  const g = new T.Group(), B = (w, h, d, y, m) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.y = y; g.add(b) };
+  const mc = mat(c, .5), mr = mat(r, .35);
+  B(1, .8, 1, .4, mc); B(1.08, .2, 1.08, .85, mc); B(.18, .97, 1.1, .485, mr); B(1.1, .97, .18, .485, mr);
+  for (const k of [-1, 1]) { const o = new T.Mesh(new T.TorusGeometry(.17, .055, 10, 22), mr); o.position.set(k * .17, 1.08, 0); o.scale.set(1.2, .8, 1); o.rotation.z = k * .5; g.add(o) }
+  g.position.set(x, .6, z); g.scale.setScalar(s); g.rotation.y = ry; gateau.add(g);
+});
+
+// Ballons
+const bGeo = new T.SphereGeometry(1, 32, 24); { const p = bGeo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 0) p.setXYZ(i, p.getX(i) * (1 + y * .22), y * 1.22, p.getZ(i) * (1 + y * .22)) } bGeo.computeVertexNormals() }
+const ballons = [[-6.7, 9.6, -1, '#d92c55'], [-7.9, 7.6, .2, '#ffd25e'], [-5.6, 7.7, -2.2, '#2fa39a'], [-7.0, 11.8, -2.4, '#fff1dc'], [6.6, 9.1, -1, '#2fa39a'], [7.9, 10.9, -1.6, '#d92c55'], [5.7, 11.3, -2.6, '#ffd25e'], [7.9, 7.3, 0, '#ff8a5c']].map(([x, y, z, c], i) => {
+  const g = new T.Group(), m = new T.Mesh(bGeo, new T.MeshPhongMaterial({ color: C(c), specular: 0x777777, shininess: 70, emissive: C(c), emissiveIntensity: .1 }));
+  const k = new T.Mesh(new T.ConeGeometry(.13, .2, 10), m.material); k.position.y = -1.28;
+  const ax = Math.sign(x) * 5.6;
+  const cu = new T.QuadraticBezierCurve3(new T.Vector3(0, -1.35, 0), new T.Vector3((ax - x) * .2, (-y + .8) * .6, 0), new T.Vector3(ax - x, -y + .8, -z));
+  const f = new T.Line(new T.BufferGeometry().setFromPoints(cu.getPoints(24)), new T.LineBasicMaterial({ color: C('#ffe9d6'), transparent: true, opacity: .55 }));
+  g.add(m, k, f); g.position.set(x, y, z); monde.add(g);
+  return { g, x, y, c, ph: i * 1.7 };
+});
+
+/* Lanternes volantes */
+const NL = 110, lp = new Float32Array(NL * 3), la = new Float32Array(NL), lb = new Float32Array(NL);
+for (let i = 0; i < NL; i++) { lp.set([rnd(-62, 62), rnd(0, 46), rnd(-75, -14)], i * 3); la[i] = rnd(.5, 1.1); lb[i] = Math.random() }
+monde.add(points({ position: [lp, 3], a: [la, 1], b: [lb, 1] },
+  vPoint('p.y=mod(p.y+t*a*.7,46.)+.8;p.x+=sin(t*.3+b*40.)*1.5;z=3.2;vb=b;va=smoothstep(b*.8+.1,b*.8+.25,n+.22)*smoothstep(46.,36.,p.y);'),
+  `uniform float t,flip;varying float va,vb;void main(){if(va<.01)discard;vec2 p=(gl_PointCoord-.5)*2.;p.y*=-flip;
+  float w=.25+.05*p.y;float b=smoothstep(w+.03,w,abs(p.x))*smoothstep(.40,.36,abs(p.y));
+  float g=exp(-dot(p,p)*4.5)*.35*(1.-smoothstep(.7,1.,length(p)));
+  vec3 c=mix(vec3(1.,.90,.55),vec3(.93,.34,.20),smoothstep(-.4,.45,p.y));
+  gl_FragColor=vec4((c*b+vec3(1.,.5,.22)*g)*va*(.9+.1*sin(t*5.+vb*50.)),1.);}`));
+
+/* Feux d'artifice : tout le vol est calculé dans le shader */
+const NF = 18000, F = { position: [new Float32Array(NF * 3), 3], v: [new Float32Array(NF * 3), 3], c: [new Float32Array(NF * 3), 3], d: [new Float32Array(NF * 4).fill(-99), 4] };
+let fi = 0;
+const feux = points(F, `uniform float t,S;attribute vec3 v,c;attribute vec4 d;varying vec3 vc;
+  void main(){float e=t-d.x,l=e/d.y;if(l<0.||l>1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
+  float k=1.5;vec3 p=position+v*(1.-exp(-k*e))/k;p.y-=d.w*e*e*.5;
+  vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(1.5,d.z*S/-m.z*(1.-l*.5));
+  float sc=l>.55?.6+.4*sin(t*38.+v.x*90.):1.;vc=mix(vec3(1.),c,smoothstep(0.,.14,l))*pow(1.-l,1.2)*sc;}`,
+  `varying vec3 vc;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vc*(smoothstep(.45,0.,r)*1.4+exp(-r*r*5.)*.4*(1.-r)),1.);}`);
+monde.add(feux);
+const RGB = ['#ff4f7b', '#ffd25e', '#5fe6d4', '#fff1dc', '#ff8a5c', '#8fd2ff'].map(h => { const c = new T.Color(h); return [c.r, c.g, c.b] });
+function etincelle(x, y, z, vx, vy, vz, c, t0, vie, taille, g) {
+  const i = fi; fi = (fi + 1) % NF;
+  F.position[0].set([x, y, z], i * 3); F.v[0].set([vx, vy, vz], i * 3); F.c[0].set(c, i * 3); F.d[0].set([t0, vie, taille, g], i * 4);
+}
+const envoie = () => { for (const k in F) feux.geometry.attributes[k].needsUpdate = true };
+const plus = []; const dans = (s, f) => plus.push([U.t.value + s, f]);
+let eclat = 0;
+function explose(x, y, z, type = rnd(5) | 0) {
+  const t0 = U.t.value, c = RGB[rnd(RGB.length) | 0], c2 = RGB[rnd(RGB.length) | 0], n = 190, V = rnd(9, 13), tilt = rnd(-.6, .6);
+  for (let i = 0; i < n; i++) {
+    let a = rnd(TAU), u = rnd(-1, 1), s = Math.sqrt(1 - u * u), d = [Math.cos(a) * s, u, Math.sin(a) * s], col = c, vie = rnd(1.7, 2.5), g = 1.8, vv = V * rnd(.88, 1);
+    if (type === 1) { a = i / n * TAU; d = [Math.cos(a), Math.sin(a) * Math.sin(tilt), Math.sin(a) * Math.cos(tilt)]; if (i % 3 === 0) { col = c2; vv *= .45 } }
+    if (type === 2) { a = i / n * TAU; d = [Math.sin(a) ** 3, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16, 0]; col = RGB[0]; vv = V; vie = 2.4; g = .8 }
+    if (type === 3) { col = RGB[1]; vie = rnd(2.6, 3.6); g = 3.2; vv = V * rnd(.4, .9) }
+    if (type === 4 && i % 2) { col = c2; vv *= .55 }
+    const L = type === 3 ? 7 : 4;
+    for (let k = 0; k < L; k++) etincelle(x, y, z, d[0] * vv, d[1] * vv, d[2] * vv, col, t0 + k * .045, vie, .62 * (1 - k / L * .7), g);
+  }
+  envoie(); flash.position.set(x, y, z + 6); flash.color.setRGB(...c); eclat = 1; souffle(1.1, 240, .8); if (type === 3) souffle(1.6, 3800, .1, 'highpass');
+}
+function fusee(x, y, z, type) {
+  const t0 = U.t.value, D = .85, x0 = x * .55;
+  for (let k = 0; k < 70; k++) { const q = k / 70, e = 1 - (1 - q) ** 2; etincelle(lerp(x0, x, e), 1 + (y - 1) * e, z, rnd(-.35, .35), rnd(-1.2, 0), 0, RGB[1], t0 + q * D, .5, .42, 1) }
+  envoie(); souffle(.7, 1500, .07, 'bandpass'); dans(D, () => explose(x, y, z, type));
+}
+
+/* Écriture dans le ciel */
+const NT = 3200, X = { position: [new Float32Array(NT * 3), 3], o: [new Float32Array(NT * 3), 3], c: [new Float32Array(NT * 3), 3], b: [new Float32Array(NT), 1] };
+const UT = { t: U.t, S: U.S, t0: { value: -99 }, D: { value: 5 }, z: { value: .3 } };
+const mots = points(X, `uniform float t,S,t0,D,z;attribute vec3 o,c;attribute float b;varying vec3 vc;
+  void main(){float e=t-t0;if(e<0.||e>D){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
+  float k=1.-exp(-e*(2.6+b*1.6));vec3 p=mix(o,position,k);p.y+=sin(k*3.14159)*1.2*(b-.5);
+  float f=max(0.,e-(D-1.5+b*.4));p.y-=f*f*5.;p.x+=sin(b*90.)*f*1.5;
+  vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(2.,z*S/-m.z);
+  vc=mix(vec3(1.),c,smoothstep(.1,.9,e))*(.66+.2*sin(t*7.+b*70.))*(1.-smoothstep(D-1.1,D,e));}`,
+  `varying vec3 vc;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vc*(smoothstep(.62,.1,r)+exp(-r*r*5.)*.25*(1.-r)),1.);}`, UT);
+monde.add(mots);
+const tc = document.createElement('canvas'), tx = tc.getContext('2d', { willReadFrequently: true });
+function ecris(s, duree) {
+  const W = tc.width = 1100, H = tc.height = 300; let px = 210;
+  do { px -= 6; tx.font = `${px}px Shrikhand, Georgia, serif` } while (tx.measureText(s).width > W - 60 && px > 30);
+  tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.fillStyle = '#fff'; tx.fillText(s, W / 2, H / 2);
+  const im = tx.getImageData(0, 0, W, H).data, pts = [];
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (im[(y * W + x) * 4 + 3] > 130) pts.push([x, y]);
+  if (!pts.length) return;
+  const z = -8, haut = new T.Vector3(0, .5, .5).unproject(cam).sub(cam.position).normalize();
+  const dist = (z - cam.position.z) / haut.z, cy = cam.position.y + haut.y * dist;
+  const large = Math.min(38, 1.8 * dist * Math.tan(cam.fov * Math.PI / 360) * cam.aspect), e = large / W;
+  UT.z.value = Math.max(.2, large / 96); UT.t0.value = U.t.value; UT.D.value = duree;
+  for (let i = 0; i < NT; i++) {
+    const [x, y] = pts[rnd(pts.length) | 0], q = x / W * 3, c = [[1, .16, .36], [1, .62, .12], [.14, .85, .72], [1, .3, .5]], j = Math.min(2, q | 0), f = q - j;
+    X.position[0].set([(x + rnd(-1.5, 1.5) - W / 2) * e, cy - (y + rnd(-1.5, 1.5) - H / 2) * e, z], i * 3);
+    X.o[0].set([rnd(-1, 1), cy + rnd(-1, 1), z], i * 3); X.c[0].set(c[j].map((v, m) => lerp(v, c[j + 1][m], f)), i * 3); X.b[0][i] = Math.random();
+  }
+  for (const k in X) mots.geometry.attributes[k].needsUpdate = true;
+  eclat = 1; flash.color.setRGB(1, .85, .6); flash.position.set(0, cy, 2); souffle(1, 300, .6);
+}
+
+/* Fumée et confettis */
+const NC = 420, conf = new T.InstancedMesh(new T.PlaneGeometry(.26, .15), new T.MeshBasicMaterial({ side: T.DoubleSide }), NC), cs = [];
+for (let i = 0; i < NC; i++) { conf.setColorAt(i, C(['#d92c55', '#ffd25e', '#5fe6d4', '#fff1dc', '#ff8a5c'][i % 5])); cs.push({ p: new T.Vector3(0, -9, 0), v: new T.Vector3(), r: new T.Euler(rnd(6), rnd(6), 0), w: rnd(2, 7), on: false }) }
+conf.frustumCulled = false; conf.visible = false; monde.add(conf);
+let ci = 0;
+function confettis(n, x, y, z, f) { conf.visible = true; for (let i = 0; i < n; i++) { const c = cs[ci++ % NC], a = rnd(TAU), r = rnd(f * .5); c.p.set(x, y, z); c.v.set(Math.cos(a) * r, rnd(.5, 1) * f, Math.sin(a) * r); c.on = true } }
+
+/* Eau : reflet réel du monde, déformé par les vagues */
+const rt = new T.WebGLRenderTarget(4, 4); rt.texture.encoding = T.sRGBEncoding;
+const UE = { t: U.t, n: U.n, m: { value: rt.texture }, R: { value: new T.Vector2() } };
+const eau = new T.Mesh(new T.PlaneGeometry(420, 420), new T.ShaderMaterial({ uniforms: UE,
+  vertexShader: 'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+  fragmentShader: `varying vec3 w;uniform float t,n;uniform sampler2D m;uniform vec2 R;
+  void main(){float d=distance(w,cameraPosition),k=1./(1.+d*.035);vec2 p=w.xz;
+  float a=sin(p.y*1.7+t*1.3+sin(p.x*.5+t*.4)*1.6)+.6*sin(p.y*3.9-t*1.7+p.x*.8)+.4*sin(p.x*2.3+p.y*6.1+t*2.2);
+  vec2 u=gl_FragCoord.xy/R+vec2(a*.0105,a*.006)*k;u=clamp(u,.002,.998);
+  vec3 c=texture2D(m,u).rgb;vec3 s=mix(vec3(.30,.05,.20),vec3(.0,.07,.09),n);
+  c=mix(c,s,.24+.22*k);c+=mix(vec3(1.,.72,.45),vec3(.3,.7,.7),n)*smoothstep(1.35,1.95,a)*.13*k;gl_FragColor=vec4(c,1.);}` }));
+eau.rotation.x = -Math.PI / 2; scene.add(eau);
+
+/* ---------- Déroulé ---------- */
+let nuit = false, allumees = N, sx = 0, sy = 0, tour = 0, partie = 0;
+const eteint = new Uint8Array(N);
+function info(s) { $('info').textContent = s }
+function eteins(i) {
+  if (eteint[i]) return;
+  eteint[i] = 1; allumees--; souffle(.25, 900, .12, 'bandpass');
+  if (allumees) info(allumees === 1 ? 'Plus qu’une bougie !' : `Encore ${allumees} bougies.`);
+  else tombeNuit();
+}
+function tombeNuit() {
+  nuit = true; tour = 0; const id = ++partie, si = f => () => { if (id === partie && nuit) f() };
+  info(`Chut… lève les yeux, ${nom}.`); $('go').textContent = 'Rallumer les bougies'; document.body.classList.add('nuit');
+  dans(2.6, si(() => { confettis(260, 0, 8.5, 0, 15); souffle(.5, 700, .5); musique(); if (!calm) fusee(0, 21, -8, 0) }));
+  const boucle = () => {
+    const liste = ['Joyeux', 'anniversaire', nom || 'à toi'], s = liste[tour++ % 3], d = calm ? 9 : 5.2;
+    ecris(s, d); info(tour % 6 < 4 ? `${nom}, que tous tes vœux se réalisent !` : 'Touche le ciel pour lancer un feu d’artifice.');
+    if (tour % 3 === 0) { confettis(160, -5, 1, 3, 17); confettis(160, 5, 1, 3, 17); if (!calm) [-1, 1].forEach(k => dans(.9, si(() => fusee(k * lim(), 15, -12, 2)))) }
+    dans(d - .3, si(boucle));
+  };
+  dans(calm ? 3 : 4.2, si(boucle));
+  const salve = () => { if (!calm) fusee(rnd(-1, 1) * lim() * 1.2, rnd(11, 24), rnd(-30, -14)); dans(rnd(.7, 1.6), si(salve)) };
+  dans(5, si(salve));
+}
+const lim = () => Math.min(17, 5 + 9 * cam.aspect);
+function rallume() {
+  nuit = false; partie++; eteint.fill(0); allumees = N; UT.t0.value = -99; tour = 0;
+  document.body.classList.remove('nuit'); $('go').textContent = 'Souffler les bougies';
+  info('Fais un vœu, puis passe le doigt sur les flammes pour les souffler.');
+  ballons.forEach(b => b.g.visible = true);
+}
+$('go').onclick = () => {
+  audio(); if (nuit) return rallume();
+  souffle(1.3, 700, .5, 'bandpass'); gateau.updateMatrixWorld();
+  spots.forEach((s, i) => { const v = VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld), id = partie; dans((v.x + 4) * .13, () => { if (id === partie) eteins(i) }) });
+};
+const ecran = v => { v.project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
+function passe(e, tap) {
+  const R = e.pointerType === 'touch' ? 26 : 20;
+  if (tap) for (const b of ballons) if (b.g.visible) {
+    const [x, y] = ecran(VP.copy(b.g.position)), r = 1.1 * U.S.value / gl.getPixelRatio() / cam.position.distanceTo(b.g.position);
+    if (Math.hypot(x - e.clientX, y - e.clientY) < r) { b.g.visible = false; confettis(40, b.g.position.x, b.g.position.y, b.g.position.z, 5); souffle(.12, 2600, .8); return }
+  }
+  if (!nuit) { for (let i = 0; i < N; i++) if (!eteint[i]) { const [x, y] = ecran(VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld)); if (Math.hypot(x - e.clientX, y - e.clientY) < R) eteins(i) } }
+  else if (tap) {
+    const v = new T.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(cam).sub(cam.position).normalize();
+    const p = v.multiplyScalar((-12 - cam.position.z) / v.z).add(cam.position); fusee(p.x, Math.max(6, p.y), -12);
+  }
+}
+$('scene').onpointerdown = e => { audio(); passe(e, true) };
+$('scene').onpointermove = e => { sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1; if (e.buttons || e.pointerType !== 'mouse') passe(e, false) };
+
+/* ---------- Boucle ---------- */
+let D = 27, S = 1;
+function taille() {
+  const w = innerWidth, h = innerHeight; if (!w || !h) return;
+  gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false);
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+  const b = gl.getDrawingBufferSize(new T.Vector2()); UE.R.value.copy(b); rt.setSize(b.x >> 1, b.y >> 1);
+  S = b.y / 2 / Math.tan(cam.fov * Math.PI / 360); D = Math.max(29, 8.7 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect));
+}
+addEventListener('resize', taille); taille();
+let av = performance.now(), cx = 0, cyy = 0, vue = 0;
+const obj = new T.Object3D(), blanc = new T.Color();
+function image(now) {
+  const dt = Math.min(.05, (now - av) / 1000); av = now; const t = U.t.value += dt;
+  for (let i = plus.length - 1; i >= 0; i--) if (plus[i][0] <= t) plus.splice(i, 1)[0][1]();
+  const cible = nuit ? 1 : (1 - allumees / N) * .45, k = 1 - Math.exp(-dt * 1.3), n = U.n.value = lerp(U.n.value, cible, k);
+  vue = lerp(vue, nuit ? 1 : 0, 1 - Math.exp(-dt * .9));
+  if (nuit && sonOn && t > 3 && ac && prochaine && ac.currentTime > prochaine) musique();
+
+  let somme = 0; for (let i = 0; i < N; i++) { fA[i] = lerp(fA[i], eteint[i] ? 0 : 1, 1 - Math.exp(-dt * (eteint[i] ? 14 : 4))); somme += fA[i] }
+  flammes.geometry.attributes.a.needsUpdate = true;
+  feu.intensity = somme / N * (1.5 + (calm ? 0 : .15 * Math.sin(t * 11) + .1 * Math.sin(t * 17)));
+  eclat *= Math.exp(-dt * 3.2); flash.intensity = calm ? 0 : eclat * 2.4;
+  hemi.intensity = lerp(.85, .5, n); face.intensity = lerp(.75, .42, n); dos.intensity = lerp(1.5, .35, n);
+  hemi.color.copy(C('#ffd9c2')).lerp(C('#8fd8d8'), n); hemi.groundColor.copy(C('#8d2650')).lerp(C('#0c3a42'), n); face.color.copy(C('#ffe3cf')).lerp(C('#b9f0ea'), n);
+  for (const c of collines) c.m.material.color.copy(c.j).lerp(c.n, n);
+
+  if (!calm) gateau.rotation.y = Math.sin(t * .16) * .32;
+  gateau.position.y = calm ? 0 : Math.max(0, .05 + Math.sin(t * .8) * .05);
+  for (const b of ballons) if (!calm) { b.g.position.y = b.y + Math.sin(t * .9 + b.ph) * .22; b.g.position.x = b.x + Math.sin(t * .6 + b.ph) * .15; b.g.rotation.z = Math.sin(t * .7 + b.ph) * .04 }
+  if (conf.visible) {
+    cs.forEach((c, i) => {
+      if (c.on) { c.v.multiplyScalar(Math.exp(-dt * 1.1)); c.v.y -= 6 * dt; c.v.y = Math.max(c.v.y, -2.4); c.p.addScaledVector(c.v, dt); c.p.x += Math.sin(t * 3 + i) * dt * .6; c.r.x += c.w * dt; c.r.y += c.w * .6 * dt; if (c.p.y < 0) c.on = false }
+      obj.position.copy(c.p); obj.rotation.copy(c.r); obj.scale.setScalar(c.on ? 1 : 0); obj.updateMatrix(); conf.setMatrixAt(i, obj.matrix);
+    }); conf.instanceMatrix.needsUpdate = true;
+  }
+  if (!calm) { cx = lerp(cx, sx, .04); cyy = lerp(cyy, sy, .04) }
+  const e = vue * vue * (3 - 2 * vue), d = D * lerp(1, 1.18, e);
+  cam.position.set(cx * 3.2 + (calm ? 0 : Math.sin(t * .11) * 1.2), lerp(6.8, 4.6, e) - cyy * .8, d); cam.lookAt(0, lerp(cam.aspect < .95 ? 3.4 : 5.4, cam.aspect < .95 ? 6.6 : 8.6, e), 0); cam.updateMatrixWorld();
+
+  // passe 1 : monde retourné = reflet ; passe 2 : image finale
+  eau.visible = false; monde.scale.y = -1; U.flip.value = -1; U.S.value = S / 2;
+  gl.setRenderTarget(rt); gl.render(scene, cam); gl.setRenderTarget(null);
+  eau.visible = true; monde.scale.y = 1; U.flip.value = 1; U.S.value = S; monde.updateMatrixWorld();
+  gl.render(scene, cam);
+  requestAnimationFrame(image);
+}
+document.fonts?.load('80px Shrikhand').catch(() => {});
+requestAnimationFrame(image);
+}
+}
+</script>
+</body>
+</html>
