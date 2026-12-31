@@ -317,53 +317,21 @@ $('ferme').onclick = () => { if (film) { figV.forEach(f => f.firstChild.pause())
 addEventListener('keydown', e => { if ($('album').hidden) return; if (e.key === 'Escape') $('ferme').click(); if (photos.length && e.key === 'ArrowRight') va(ici + 1); if (photos.length && e.key === 'ArrowLeft') va(ici - 1) });
 
 /* ---------- Son ---------- */
-let ac, master, salle, sonOn = true, prochaine = 0;
+let ac, master, bruit, sonOn = true;
 function audio() {
   if (!ac) try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = sonOn ? .5 : 0;
     const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
-    // Résonance d'une grande pièce, et clapotis du lac
-    const n = ac.sampleRate, im = ac.createBuffer(2, n * 3, n); for (let c = 0; c < 2; c++) { const x = im.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 3.2 }
-    salle = ac.createConvolver(); salle.buffer = im; const h = ac.createGain(); h.gain.value = .55; salle.connect(h); h.connect(master);
-    const br = ac.createBuffer(1, n * 6, n), y = br.getChannelData(0); for (let i = 0; i < y.length; i++) y[i] = Math.random() * 2 - 1;
-    const e = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(), p = ac.createGain();
-    e.buffer = br; e.loop = true; q.frequency.value = 420; g.gain.value = .045; o.frequency.value = .16; p.gain.value = .028; o.connect(p); p.connect(g.gain); e.connect(q); q.connect(g); g.connect(master); e.start(); o.start();
   } catch { return }
   ac.resume?.().catch(() => {});
 }
-function note(f, t, d, v = .2) {
-  for (const [m, g] of [[1, 1], [2, .35], [4.01, .16]]) {
-    const o = ac.createOscillator(), a = ac.createGain();
-    o.frequency.value = f * m; o.type = 'sine';
-    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v * g, t + .008);
-    a.gain.exponentialRampToValueAtTime(.0004, t + d / Math.sqrt(m));
-    o.connect(a); a.connect(master); a.connect(salle); o.start(t); o.stop(t + d + .05);
-  }
-}
 function souffle(d, f, v, type = 'lowpass') {
   if (!ac) return;
-  const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0);
-  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
-  const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = b; q.type = type; q.frequency.value = f; g.gain.value = v;
-  s.connect(q); q.connect(g); g.connect(master); s.start();
-}
-const midi = m => 440 * 2 ** ((m - 69) / 12);
-// [note, durée en temps, basse]
-const AIR = [[67,.75],[67,.25],[69,1,48],[67,1],[72,1],[71,2,43],[67,.75],[67,.25],[69,1,43],[67,1],[74,1],[72,2,48],
-  [67,.75],[67,.25],[79,1,48],[76,1],[72,1],[71,1,41],[69,1],[77,.75],[77,.25],[76,1,48],[72,1],[74,1,43],[72,3,48]];
-let voix = [];
-function musique() {
-  if (!ac || ac.currentTime < prochaine) return;
-  if (chante) { prochaine = ac.currentTime + 1; return } // la chanson remplace la boîte à musique
-  let t = ac.currentTime + .15; const b = .82; // tempo lent, comme une boîte à musique
-  for (const [m, d, bas] of AIR) {
-    note(midi(m + 12), t, 2.6, .13);
-    if (bas) [0, 7, 12, 16].forEach((k, i) => note(midi(bas + k), t + i * .2, 3.2, .06));
-    t += d * b;
-  }
-  prochaine = t + 2.5;
+  if (!bruit) { bruit = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const x = bruit.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1 }
+  const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+  s.buffer = bruit; q.type = type; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t, d / 4);
+  s.connect(q); q.connect(g); g.connect(master); s.start(t, Math.random() * .3, d);
 }
 $('son').onclick = () => {
   sonOn = !sonOn; audio(); if (ytPret) sonOn ? yt.unMute() : yt.mute(); if (master) master.gain.value = sonOn ? .5 : 0;
@@ -371,22 +339,21 @@ $('son').onclick = () => {
 };
 
 /* ---------- Chanson (lecteur officiel YouTube) ---------- */
-// Vidéo, puis passages joués en boucle : [début, fin] en secondes
-const CHANSON = 'dNEnzdcnWzE', PASSAGES = [[16, 64]];
-let yt, ytPret = false, chante = false, veut = false, coupee = false, passage = 0;
+// Vidéo, puis seconde de départ ; elle va jusqu'à la fin, puis repart de là
+const CHANSON = 'dNEnzdcnWzE', DEBUT = 16;
+let yt, ytPret = false, chante = false, veut = false, coupee = false;
 function chargeChanson() {
   if (yt !== undefined) return; yt = null;
   window.onYouTubeIframeAPIReady = () => { yt = new YT.Player('yt', { host: 'https://www.youtube-nocookie.com', videoId: CHANSON, width: 200, height: 200,
-    playerVars: { start: PASSAGES[0][0], playsinline: 1, rel: 0 },
+    playerVars: { start: DEBUT, playsinline: 1, rel: 0 },
     events: { onReady: () => { ytPret = true; if (!sonOn) yt.mute(); if (veut) joue() }, onError: () => { chante = veut = false; ytPret = false; document.body.classList.remove('chanson') },
-      onStateChange: e => { const j = e.data === 1; if (e.data === 2 && chante && veut) coupee = true; if (j) coupee = false; chante = j || e.data === 3; if (e.data === 0 && veut) suivant() } } }) };
+      onStateChange: e => { const j = e.data === 1; if (e.data === 2 && chante && veut && !document.hidden) coupee = true; if (j) coupee = false; chante = j || e.data === 3; if (e.data === 0 && veut) { yt.seekTo(DEBUT, true); yt.playVideo() } } } }) };
   const j = document.createElement('script'); j.src = 'https://www.youtube.com/iframe_api'; document.head.append(j);
 }
 function joue() { veut = true; if (!ytPret) return; document.body.classList.add('chanson'); if (!coupee) yt.playVideo() } // coupee : elle a mis pause elle-même
 function pauseChanson() { veut = false; if (ytPret) yt.pauseVideo() }
-function suivant() { passage = (passage + 1) % PASSAGES.length; yt.seekTo(PASSAGES[passage][0], true); yt.setVolume(100); yt.playVideo() }
-setInterval(() => { if (!ytPret || !chante || !veut) return; const r = PASSAGES[passage][1] - yt.getCurrentTime(); if (r <= 0) suivant(); else if (r < 2) yt.setVolume(Math.round(r * 50)) }, 200);
 addEventListener('pointerup', () => { if (veut && ytPret && !chante && !coupee) yt.playVideo() }); // si le téléphone a refusé le départ automatique
+document.addEventListener('visibilitychange', () => { if (!document.hidden && veut) joue() }); // retour sur la page après un appel ou un message
 
 /* ---------- Scène ---------- */
 let gl;
@@ -813,7 +780,6 @@ function spirale(a, t) {
     const q = versees / 1092, b = versees % 3, an = q * TAU * 3.2 + b * TAU / 3, R = lerp(6.6, 1.3, doux(q)) + rnd(-.18, .18), y = .3 + q * 9.4 + rnd(-.2, .2);
     etincelle(Math.cos(an) * R, y, Math.sin(an) * R, -Math.sin(an) * 1.3 + rnd(-.3, .3), rnd(.1, .9), Math.cos(an) * 1.3 + rnd(-.3, .3), OR[b], t, rnd(1.4, 2.8), rnd(.24, .78), .4);
   }
-  if (ac && accord < 10 && a > .3 + accord * .38) note(midi([60, 64, 67, 72, 76, 79, 84, 88, 91, 96][accord++]), ac.currentTime + .02, 2, .1);
   if (a > 4.1 && !bouquet) {
     bouquet = true; eclat = .6; flash.position.set(0, 10, 4); flash.color.setRGB(1, .8, .5); onde(0, 0, .8);
     for (let k = 0; k < 170; k++) { const an = rnd(TAU), v = rnd(2.5, 7); etincelle(0, 9, 0, Math.cos(an) * v, rnd(1, 6), Math.sin(an) * v, OR[k % 3], t, rnd(1.6, 3), rnd(.3, .8), 2.4) }
@@ -869,7 +835,7 @@ function tombeNuit() {
   nuit = true; tour = 0; const id = ++partie, si = f => () => { if (id === partie && nuit) f() };
   info(`Chut… lève les yeux, ${nom}.`); document.body.classList.add('nuit');
   chercheCoffre().catch(() => {}); cacheRecap(); minuteur = setTimeout(montreRecap, 15000); // le bouton récap arrive 15 s après la dernière bougie
-  dans(2.6, si(() => { petales(leger ? 110 : 200, 11, 27); musique(); fusee(0, 21, -8, 0) }));
+  dans(2.6, si(() => { petales(leger ? 110 : 200, 11, 27); fusee(0, 21, -8, 0) }));
   const boucle = () => {
     const liste = ['Joyeux', 'anniversaire', nom || 'à toi'], s = liste[tour++ % 3], d = 5.2;
     ecris(s, d); info(tour % 6 < 4 ? `${nom}, que tous tes vœux se réalisent !` : 'Touche le ciel pour lancer un feu d’artifice.');
@@ -907,7 +873,7 @@ $('scene').onpointermove = e => {
   sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1; if (e.buttons || e.pointerType !== 'mouse') passe(e, false) };
 
 /* ---------- Boucle ---------- */
-let D = 27, S = 1, lent = .016, palier = 0, dernier = 0, t0image = 0, nim = 0, lis = .016, avantL = 0, bloque = 0, monte = 0, baisse = 0, essais = 0, refletNeuf = true; const paliers = leger ? [1.6, 1.3, 1.05, .85] : [2, 1.4, 1, .75]; let qualite = paliers[0];
+let D = 27, S = 1, lent = .016, palier = 0, dernier = 0, t0image = 0, nim = 0, lis = .016, avantL = 0, bloque = 0, monte = 0, baisse = 0, essais = 0, regulier = false, refletNeuf = true; const paliers = leger ? [1.6, 1.3, 1.05, .85] : [2, 1.4, 1, .75]; let qualite = paliers[0];
 let vuW = 0, vuH = 0;
 function taille() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return; vuW = w; vuH = h; refletNeuf = true;
@@ -924,15 +890,16 @@ function image(now) {
   if (innerWidth !== vuW || innerHeight !== vuH) taille(); // certains téléphones annoncent une taille nulle à l'ouverture
   // Derrière la lettre et l'album, le décor avance moins souvent : le défilement et les photos restent fluides
   nim++; const saut = leger && document.body.classList.contains('mot') ? 2 : 1;
-  if (document.body.classList.contains('album') && !refletNeuf) { if (nuit && sonOn && ac && prochaine && ac.currentTime > prochaine) musique(); av = now; return requestAnimationFrame(image) } // décor immobile derrière les photos, la musique continue
-  if (nim % saut) return requestAnimationFrame(image);
+  if (document.body.classList.contains('album') && !refletNeuf) { av = now; return requestAnimationFrame(image) } // décor immobile derrière les photos, la musique continue
+  if (saut === 1 && regulier && nim % 2) return requestAnimationFrame(image);
   const brut = (now - av) / 1000; av = now; lis = lerp(lis, Math.min(.2, brut), .3); const dt = lis; // pas de temps lissé : pas d'à-coups
   // Qualité ajustée pour viser 60 images/s ; si baisser ne sert à rien (économie de batterie), on revient en arrière
-  if (saut === 1 && brut < .45 && t0image++ > 20) {
+  if (saut === 1 && !regulier && brut < .45 && t0image++ > 20) {
     lent = lerp(lent, brut, 1 - Math.exp(-brut * 1.6));
     if (lent > .022 && now - dernier > 1300 && now > bloque) {
       if (avantL && lent < .037 && lent > avantL * .93 && palier) { palier--; avantL = 0; bloque = now + 25000; qualite = paliers[palier]; taille() }
       else if (palier < 3) { avantL = lent; palier++; qualite = paliers[palier]; halo = false; taille() }
+      else if (palier === 3 && lent > .025 && !regulier) { regulier = true; lent = .03 } // 30 images/s stables plutôt qu'un rythme qui saute
       dernier = now;
     } else if (palier && essais < 3 && lent < .0178 && now - dernier > 6000) { essais++; palier--; avantL = 0; qualite = paliers[palier]; taille(); dernier = now } // tout va bien : on redevient net
   }
@@ -941,7 +908,6 @@ function image(now) {
   const n = U.n.value; // nuit bleue du début à la fin ; seule la lune monte quand les bougies sont soufflées
   monte = lerp(monte, nuit ? 1 : 0, 1 - Math.exp(-dt * 1.3)); baisse = lerp(baisse, innerWidth < innerHeight && /recap|chanson/.test(document.body.className) ? .075 : 0, 1 - Math.exp(-dt * 1.25)); U.mo.value.set(lerp(lune.bas[0], lune.haut[0], monte), lerp(lune.bas[1] - baisse * .4, lune.haut[1] - baisse, monte));
   const age = construit(t); UE.ga.value = lerp(UE.ga.value, age > 0 ? 1 : 0, .03); prepare(); televerse();
-  if (nuit && sonOn && t > 3 && ac && prochaine && ac.currentTime > prochaine) musique();
 
   let somme = 0; for (let i = 0; i < N; i++) { fA[i] = lerp(fA[i], eteint[i] || age < 4.2 + i * .06 ? 0 : 1, 1 - Math.exp(-dt * (eteint[i] ? 14 : 4))); somme += fA[i] }
   flammes.geometry.attributes.a.needsUpdate = true;
@@ -969,7 +935,7 @@ function image(now) {
 
   // passe 1 : monde retourné = reflet ; passe 2 : image finale
   eau.visible = false; monde.scale.y = -1; U.flip.value = -1; U.S.value = S / 2; gl.shadowMap.needsUpdate = !leger;
-  if (refletNeuf || !(leger || palier > 1) || nim % 2) { refletNeuf = false; gl.setRenderTarget(rt); gl.render(scene, cam) }
+  if (refletNeuf || !(leger || palier > 1) || (regulier ? nim >> 1 : nim) % 2) { refletNeuf = false; gl.setRenderTarget(rt); gl.render(scene, cam) }
   eau.visible = true; monde.scale.y = 1; U.flip.value = 1; gl.shadowMap.needsUpdate = age > 0 && (leger || palier > 1 ? nim % (age > 7 ? 4 : 2) === 0 : true);
   if (halo) { U.S.value = S / 4; UE.R.value.set(flou[0].width, flou[0].height); gl.setRenderTarget(flou[0]); gl.render(scene, cam) }
   gl.setRenderTarget(null); U.S.value = S; gl.getDrawingBufferSize(UE.R.value); gl.render(scene, cam);
