@@ -76,16 +76,15 @@ animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
 @keyframes feuille{to{transform:translateZ(1px) translateY(-62%)}}
 @keyframes envFin{to{opacity:0;translate:-50% 20%;visibility:hidden}}
 @media(max-width:480px){footer p{font-size:20px;max-width:30ch}#go{order:-1;width:100%}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#env{display:none}}
 </style>
 </head>
 <body class="intro nom">
 <canvas id="scene" aria-label="Un lac au clair de lune, des bougies flottent sur l'eau"></canvas>
 <header><h1>Joyeux anniversaire</h1><p id="qui"></p></header>
 <form id="accueil">
-  <label for="prenom">Comment tu t’appelles ?</label>
+  <label for="prenom">Bienvenue</label>
   <p id="aide">J’ai quelque chose pour toi.</p>
-  <input id="prenom" maxlength="18" placeholder="Ton prénom" autocomplete="off" aria-describedby="aide">
+  <input id="prenom" maxlength="18" placeholder="Ton prénom" aria-label="Ton prénom" autocomplete="off" aria-describedby="aide">
   <button>Continuer</button>
 </form>
 <section id="lettre" aria-labelledby="cher">
@@ -138,6 +137,7 @@ Je t'aime. ❤️
 `;
 
 const $ = id => document.getElementById(id), T = window.THREE;
+// Réglage « réduire les animations » (souvent activé par l'économie de batterie) : on retire seulement les flashs et les secousses, tout le reste s'anime.
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const leger = matchMedia('(pointer:coarse)').matches || innerWidth < 700; // téléphone : même scène, matières et ombres allégées
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
@@ -465,7 +465,7 @@ function flotte(t, dt) {
   bg.forEach((b, i) => {
     for (const o of ondes) { const e = t - o.z; if (e < 0 || e > 5) continue; const dx = b.x - o.x, dz = b.z - o.y, l = Math.hypot(dx, dz) || 1; if (Math.abs(l - e * 3.6) < 1) { b.vx += dx / l * o.w * dt * 1.6 / (1 + l * .15); b.vz += dz / l * o.w * dt * 1.6 / (1 + l * .15) } }
     b.vx += ((b.x0 - b.x) * .12 - b.vx * .5) * dt; b.vz += ((b.z0 - b.z) * .12 - b.vz * .5) * dt; b.x += b.vx * dt; b.z += b.vz * dt;
-    const m = calm ? 0 : 1, x = b.x + Math.sin(t * .13 + b.ph) * .5 * m, z = b.z + Math.cos(t * .11 + b.ph) * .4 * m, y = -.16 + Math.sin(t * 1.1 + b.ph) * .035 * m, rx = Math.sin(t * .9 + b.ph) * .045 * m, rz = Math.cos(t * .8 + b.ph * 2) * .045 * m;
+    const m = 1, x = b.x + Math.sin(t * .13 + b.ph) * .5 * m, z = b.z + Math.cos(t * .11 + b.ph) * .4 * m, y = -.16 + Math.sin(t * 1.1 + b.ph) * .035 * m, rx = Math.sin(t * .9 + b.ph) * .045 * m, rz = Math.cos(t * .8 + b.ph * 2) * .045 * m;
     M4.compose(VP.set(x, y, z), QQ.setFromEuler(new T.Euler(rx, b.ph, rz)), VS.set(b.s, b.s, b.s)); imB.setMatrixAt(i, M4); imM.setMatrixAt(i, M4);
     bPos.set([x - rz * .9 * b.s, y + .97 * b.s, z + rx * .9 * b.s], i * 3); bA[i] = .8 * b.s;
   });
@@ -586,7 +586,7 @@ function petales(n, y0 = 13, y1 = 24) {
 }
 petales(leger ? 22 : 40, 0, 20);
 function tombe(t, dt) {
-  if (t > prochainPetale) { prochainPetale = t + (nuit ? .22 : .55); petales(1, 15, 17) }
+  if (t > prochainPetale) { prochainPetale = t + (nuit ? .22 : .35); petales(1, 15, 17) }
   cs.forEach((c, i) => {
     let e = 0;
     if (c.on) {
@@ -642,7 +642,7 @@ const doux = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x 
 const OR = [[1, .74, .28], [1, .9, .62], [1, .5, .42]];
 surSuite = () => {
   document.title = 'Joyeux anniversaire'; $('scene').setAttribute('aria-label', "Un gâteau d'anniversaire géant flotte sur l'eau");
-  if (asm >= 0) return; asm = calm ? U.t.value - 99 : U.t.value;
+  if (asm >= 0) return; asm = U.t.value;
   $('go').disabled = true; info('Regarde bien…');
 };
 function spirale(a, t) {
@@ -663,7 +663,7 @@ function construit(t) {
   gateau.visible = a > 0; if (a <= 0) return a;
   if (a > 9 && pret) return a;
   gateau.scale.setScalar(Math.max(.001, doux(a / 1.1)));
-  if (!calm) spirale(a, t);
+  spirale(a, t);
   let monte = 0;
   tiers.forEach((g, i) => {
     const [, h, y] = ETAGES[i], e = doux((a - .8 - i * .75) / 1.5); g.visible = e > .002;
@@ -706,15 +706,15 @@ function eteins(i) {
 function tombeNuit() {
   nuit = true; tour = 0; const id = ++partie, si = f => () => { if (id === partie && nuit) f() };
   info(`Chut… lève les yeux, ${nom}.`); $('go').textContent = 'Rallumer les bougies'; document.body.classList.add('nuit');
-  dans(2.6, si(() => { petales(leger ? 110 : 200, 11, 27); musique(); if (!calm) fusee(0, 21, -8, 0) }));
+  dans(2.6, si(() => { petales(leger ? 110 : 200, 11, 27); musique(); fusee(0, 21, -8, 0) }));
   const boucle = () => {
-    const liste = ['Joyeux', 'anniversaire', nom || 'à toi'], s = liste[tour++ % 3], d = calm ? 9 : 5.2;
+    const liste = ['Joyeux', 'anniversaire', nom || 'à toi'], s = liste[tour++ % 3], d = 5.2;
     ecris(s, d); info(tour % 6 < 4 ? `${nom}, que tous tes vœux se réalisent !` : 'Touche le ciel pour lancer un feu d’artifice.');
-    if (tour % 3 === 0) { petales(leger ? 40 : 80, 14, 24); if (!calm) [-1, 1].forEach(k => dans(.9, si(() => fusee(k * lim(), 15, -12, 2)))) }
+    if (tour % 3 === 0) { petales(leger ? 40 : 80, 14, 24); [-1, 1].forEach(k => dans(.9, si(() => fusee(k * lim(), 15, -12, 2)))) }
     dans(d - .3, si(boucle));
   };
-  dans(calm ? 3 : 4.2, si(boucle));
-  const salve = () => { if (!calm) fusee(rnd(-1, 1) * lim() * 1.2, rnd(11, 24), rnd(-30, -14)); dans(rnd(1.5, 2.9), si(salve)) };
+  dans(4.2, si(boucle));
+  const salve = () => { fusee(rnd(-1, 1) * lim() * 1.2, rnd(11, 24), rnd(-30, -14)); dans(rnd(1.5, 2.9), si(salve)) };
   dans(5, si(salve));
 }
 const lim = () => Math.min(17, 5 + 9 * cam.aspect);
@@ -769,7 +769,7 @@ function image(now) {
 
   let somme = 0; for (let i = 0; i < N; i++) { fA[i] = lerp(fA[i], eteint[i] || age < 4.2 + i * .06 ? 0 : 1, 1 - Math.exp(-dt * (eteint[i] ? 14 : 4))); somme += fA[i] }
   flammes.geometry.attributes.a.needsUpdate = true;
-  feu.intensity = somme / N * 1.7 * (.95 + (calm ? 0 : .15 * Math.sin(t * 11) + .1 * Math.sin(t * 17)));
+  feu.intensity = somme / N * 1.7 * (.95 + .15 * Math.sin(t * 11) + .1 * Math.sin(t * 17));
   eclat *= Math.exp(-dt * 3.2); flash.intensity = calm ? 0 : eclat * 2.4;
   hemi.intensity = lerp(.40, .26, n); face.intensity = lerp(1.0, .62, n); dos.intensity = lerp(1.1, 1.0, n);
   const ei = lerp(1, .32, n); for (const m of mats) m.envMapIntensity = (m.userData.e ??= m.envMapIntensity) * ei;
@@ -777,8 +777,8 @@ function image(now) {
   for (const c of collines) c.m.material.color.copy(c.j).lerp(c.n, n);
 
   tangage *= Math.exp(-dt * 1.6); secousse *= Math.exp(-dt * 5);
-  if (!calm) { gateau.rotation.set(Math.sin(t * .7) * .009 + Math.sin(t * 7) * tangage * .5, Math.sin(t * .16) * .4, Math.cos(t * .55) * .011 + Math.cos(t * 6) * tangage * .4); gateau.position.y = .06 + Math.sin(t * .8) * .06 - Math.abs(tangage) * 2 }
-  flotte(t, dt); if (!calm || !cs.pret) { cs.pret = true; tombe(t, dt) }
+  { gateau.rotation.set(Math.sin(t * .7) * .009 + Math.sin(t * 7) * tangage * .5, Math.sin(t * .16) * .4, Math.cos(t * .55) * .011 + Math.cos(t * 6) * tangage * .4); gateau.position.y = .06 + Math.sin(t * .8) * .06 - Math.abs(tangage) * 2 }
+  flotte(t, dt); tombe(t, dt);
   if (!calm) { cx = lerp(cx, sx, .04); cyy = lerp(cyy, sy, .04) }
   // Caméra : un plan par moment, avec des mouvements de grue entre les deux
   const cl = document.body.classList, petit = cam.aspect < .95, V = vueC;
@@ -787,7 +787,7 @@ function image(now) {
     : age < 5 ? [D * .97, 4.2, petit ? 3.6 : 5.4, -.15 + age * .03]
     : nuit ? [D * 1.18, 4.4, petit ? 6.6 : 8.6, Math.sin(t * .12) * .09]
     : [D, 6.8, petit ? 3.4 : 5.4, Math.sin(t * .13) * .09];
-  const kc = calm ? 1 : 1 - Math.exp(-dt * 1.25); V.R = lerp(V.R, R, kc); V.H = lerp(V.H, H, kc); V.L = lerp(V.L, L, kc); V.A = lerp(V.A, calm ? 0 : A, kc);
+  const kc = 1 - Math.exp(-dt * 1.25); V.R = lerp(V.R, R, kc); V.H = lerp(V.H, H, kc); V.L = lerp(V.L, L, kc); V.A = lerp(V.A, A, kc);
   const tr = calm ? 0 : (secousse + eclat * .12) * .35;
   cam.position.set(Math.sin(V.A) * V.R + cx * 2.4 + Math.sin(t * 53) * tr, V.H - cyy * .9 + Math.sin(t * 61) * tr, Math.cos(V.A) * V.R); cam.lookAt(0, V.L, 0); cam.updateMatrixWorld();
 
