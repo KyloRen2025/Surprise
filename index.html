@@ -24,8 +24,8 @@ h1{margin:0;font-size:clamp(56px,8.6vw,104px);line-height:1.05;text-wrap:balance
 h1 span{display:inline-block;white-space:nowrap}
 h1 i{display:inline-block;font-style:normal}
 #qui{font-size:clamp(40px,5.6vw,66px);line-height:1.15;color:#ffd9a0;text-shadow:0 2px 12px #050817d9;margin:2px 0 0;overflow-wrap:anywhere}
-body:not(.intro) h1 i{animation:ecrit 1.4s ease-out both;animation-delay:calc(var(--i)*90ms + 3.6s)}
-body:not(.intro) #qui{animation:ecrit 1.6s 5.6s ease-out both}
+body:not(.intro) h1 i{animation:ecrit 1.4s ease-out both;animation-delay:calc(var(--i)*110ms + 9s)}
+body:not(.intro) #qui{animation:ecrit 1.6s 13s ease-out both}
 body.fini h1 i,body.fini #qui{animation:none!important}
 @keyframes ecrit{from{opacity:0;filter:blur(7px)}}
 footer{bottom:clamp(16px,3.5vh,36px)}
@@ -243,8 +243,8 @@ function lettre() {
   document.body.classList.remove('nom'); document.body.classList.add('intro', 'mot');
   $('lettre').scrollTop = 0; (ouverte ? $('cher') : $('ouvrir')).focus({ preventScroll: true, focusVisible: false });
 }
-$('ouvrir').onclick = $('env').onclick = () => { if (ouverte) return; ouverte = true; audio(); boiteJoue(); $('lettre').classList.add('ouverte'); $('cher').focus({ preventScroll: true }) };
-$('suite').onclick = () => { audio(); boiteStop(); document.body.classList.remove('intro', 'mot'); $('son').focus({ preventScroll: true, focusVisible: false }); chargeChanson(); if (document.body.classList.contains('chanson')) joue(); surSuite() };
+$('ouvrir').onclick = $('env').onclick = () => { if (ouverte) return; ouverte = true; audio(); boiteJoue(); chargeChanson(); $('lettre').classList.add('ouverte'); $('cher').focus({ preventScroll: true }) };
+$('suite').onclick = () => { audio(); boiteStop(); document.body.classList.remove('intro', 'mot'); $('son').focus({ preventScroll: true, focusVisible: false }); chargeChanson(); joue(); surSuite() };
 $('relire').onclick = () => { pauseChanson(); audio(); boiteJoue(); $('lettre').classList.add('vite'); lettre() };
 
 /* ---------- Récap : photos chiffrées (AES-256), lisibles seulement avec le code ---------- */
@@ -788,6 +788,7 @@ function lueur() {
 gateau.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true });
 
 /* Arrivée du gâteau : une spirale de lumière monte de l'eau, les étages éclosent dedans, puis les bougies s'allument */
+const ALLURE = .4; // vitesse de l'assemblage : plus petit = plus lent (.4 → environ 15 s)
 let asm = -1, pret = false, secousse = 0, tangage = 0, versees = 0, accord = 0, bouquet = false;
 const doux = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10) };
 const OR = [[1, .74, .28], [1, .9, .62], [1, .5, .42]];
@@ -797,9 +798,9 @@ surSuite = () => {
   $('go').disabled = true; info('Regarde bien…');
 };
 function spirale(a, t) {
-  const but = Math.min(a, 4.2) * 260;
+  const but = Math.min(a, 4.2) * 520;
   for (; versees < but; versees++) {
-    const q = versees / 1092, b = versees % 3, an = q * TAU * 3.2 + b * TAU / 3, R = lerp(6.6, 1.3, doux(q)) + rnd(-.18, .18), y = .3 + q * 9.4 + rnd(-.2, .2);
+    const q = versees / 2184, b = versees % 3, an = q * TAU * 3.2 + b * TAU / 3, R = lerp(6.6, 1.3, doux(q)) + rnd(-.18, .18), y = .3 + q * 9.4 + rnd(-.2, .2);
     etincelle(Math.cos(an) * R, y, Math.sin(an) * R, -Math.sin(an) * 1.3 + rnd(-.3, .3), rnd(.1, .9), Math.cos(an) * 1.3 + rnd(-.3, .3), OR[b], t, rnd(1.4, 2.8), rnd(.24, .78), .4);
   }
   if (a > 4.1 && !bouquet) {
@@ -808,7 +809,7 @@ function spirale(a, t) {
   }
 }
 function construit(t) {
-  const a = asm < 0 ? -1 : t - asm;
+  const a = asm < 0 ? -1 : (t - asm) * ALLURE;
   // Rien ne trahit l'anniversaire avant la lettre : le gâteau n'arrive qu'ici
   gateau.visible = a > 0; if (a <= 0) return a;
   if (a > 9 && pret) return a;
@@ -822,7 +823,7 @@ function construit(t) {
     const s = Math.max(.001, doux((a - 3.3 - i * .25) / .8)), yb = spots[[0, 8, 14][i]][1]; cires[i].scale.y = s; cires[i].position.y = yb * (1 - s);
   });
   cadeaux.forEach(([g, s], i) => { const k = doux((a - 3.2 - i * .2) / .9); g.visible = k > .002; g.scale.setScalar(Math.max(.001, s * k)); g.position.y = .6 + (1 - k) * 1.6; g.rotation.y = -(1 - k) * 2 });
-  if (a > 5.8 && !pret) { pret = true; joue(); document.body.classList.add('deja'); setTimeout(() => document.body.classList.add('fini'), 2500); $('go').disabled = false; info('Fais un vœu, puis glisse ta main sur les bougies pour les éteindre.') }
+  if (a > 5.8 && !pret) { pret = true; document.body.classList.add('deja'); setTimeout(() => document.body.classList.add('fini'), 2500); $('go').disabled = false; info('Fais un vœu, puis glisse ta main sur les bougies pour les éteindre.') }
   return a;
 }
 
@@ -948,7 +949,7 @@ function image(now) {
   const cl = document.body.classList, petit = cam.aspect < .95, V = vueC;
   const [R, H, L, A] = cl.contains('nom') ? [D * 1.0, 3.6, 5, Math.sin(t * .13) * .08]
     : cl.contains('mot') ? [D * .85, 9.5, 4, .34 + Math.sin(t * .2) * .08]
-    : age < 5 ? [D * .97, 4.2, petit ? 3.6 : 5.4, -.15 + age * .03]
+    : age < 5 ? [D * .97, 4.2, petit ? (cl.contains('chanson') ? 1.4 : 3.6) : 5.4, -.15 + age * .03]
     : nuit ? [D * 1.18, 4.4, petit ? (cl.contains('chanson') ? 3.4 : cl.contains('recap') ? 4.4 : 6.6) : 8.6, Math.sin(t * .12) * .09]
     : [D, 6.8, petit ? (cl.contains('chanson') ? 1.2 : 3.4) : 5.4, Math.sin(t * .13) * .09];
   const kc = 1 - Math.exp(-dt * 1.25); V.R = lerp(V.R, R, kc); V.H = lerp(V.H, H, kc); V.L = lerp(V.L, L, kc); V.A = lerp(V.A, A, kc);
