@@ -34,20 +34,46 @@ input::placeholder{color:#fff1dccc}
 .intro.nom #accueil{display:grid;animation:entre .6s both}
 #lettre{position:fixed;inset:0;display:none;padding:20px 16px;overflow-y:auto;background:#43092fb8}
 .intro.mot #lettre{display:grid}
-#papier{margin:auto;width:min(600px,100%);padding:clamp(24px,5vw,48px);background:#fff6e6;color:#43092f;border-radius:4px;box-shadow:0 18px 0 -8px #f0d3ae,0 30px 50px #2a0820aa;animation:entre .8s both}
+#papier{margin:auto;width:min(600px,100%);padding:clamp(24px,5vw,48px);background:#fff6e6;color:#43092f;border-radius:4px;box-shadow:0 18px 0 -8px #f0d3ae,0 30px 50px #2a0820aa;}
 #cher:focus{outline:0}
 #papier h2{margin:0 0 16px;font:400 clamp(30px,6vw,44px)/1.1 Shrikhand,Georgia,serif;color:#b81f49;overflow-wrap:anywhere}
 #papier p{margin:0 0 16px;font:500 clamp(23px,3.6vw,27px)/1.35 Caveat,"Segoe Print",cursive;white-space:pre-line;overflow-wrap:anywhere}
 #papier strong{font-weight:700;font-size:1.2em;color:#b81f49}
 #papier button{margin-top:8px;width:100%;height:54px;background:#b81f49;color:#fff}
 #papier :focus-visible{outline-color:#43092f}
+#accueil{background:radial-gradient(#43092f99,#43092f55)}
+#lettre{background:#43092f8c}
+#accueil>*,#papier{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+#accueil label{text-shadow:0 1px 0 #ffd9b8,0 2px 0 #e9a98a,0 3px 0 #c9705f,0 4px 0 #9c3a4b,0 5px 0 #7a1440,0 14px 18px #2a0820b0}
+h1{text-shadow:0 1px 0 #ffd9b8,0 2px 0 #e9a98a,0 3px 0 #c9705f,0 4px 0 #9c3a4b,0 5px 0 #7a1440,0 12px 16px #2a082090}
+h1 span{display:inline-block;white-space:nowrap;perspective:600px}
+h1 i{display:inline-block;font-style:normal;transform-origin:50% 100%}
+body:not(.intro) h1 i{animation:lettre3d .9s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*45ms + .1s)}
+@keyframes lettre3d{from{opacity:0;transform:translateY(-70px) rotateX(-110deg) rotateY(40deg)}}
+#papier{animation:papier 1s cubic-bezier(.2,.9,.25,1) 2.15s both}
+#lettre.vite #papier{animation-delay:0s}
+@keyframes papier{from{opacity:0;scale:.42 .3;translate:0 -40px;rotate:x 50deg}35%{opacity:1}}
+#env{position:fixed;left:50%;top:50%;width:min(320px,76vw);aspect-ratio:3/2;translate:-50% -50%;perspective:1000px;pointer-events:none;animation:envFin .5s ease-in 2.3s both}
+#lettre.vite #env{display:none}
+#boite{position:absolute;inset:0;transform-style:preserve-3d;animation:envVol 1s cubic-bezier(.2,.9,.3,1.1) both}
+#boite>*{position:absolute;inset:0}
+#dos{background:#c9395c;border-radius:6px;box-shadow:0 30px 50px #2a0820b0}
+#feuille{inset:8px 14px!important;background:#fff6e6;border-radius:3px;transform:translateZ(1px);animation:feuille .8s cubic-bezier(.3,.7,.3,1) 1.5s both}
+#devant{transform:translateZ(3px)}
+#devant svg,#rabat svg{display:block;width:100%;height:100%;overflow:visible}
+#rabat{transform-origin:50% 0;transform:translateZ(5px);animation:rabat .75s cubic-bezier(.5,0,.3,1) .95s both}
+@keyframes envVol{from{opacity:0;transform:translateY(-90vh) rotateX(70deg) rotateZ(-28deg) rotateY(50deg)}}
+@keyframes rabat{to{transform:translateZ(0) rotateX(180deg)}}
+@keyframes feuille{to{transform:translateZ(1px) translateY(-62%)}}
+@keyframes envFin{to{opacity:0;translate:-50% 20%;visibility:hidden}}
+button:disabled{opacity:.6;cursor:default}
 @keyframes entre{from{opacity:0;transform:translateY(40px) rotate(-1.5deg)}}
 #accueil label{font:400 clamp(32px,6.4vw,56px)/1.1 Shrikhand,Georgia,serif;text-shadow:0 3px 0 #7a1440;text-wrap:balance}
 #accueil p{margin:0;max-width:34ch}
 #accueil input,#accueil button{width:min(320px,100%);height:56px;font-size:18px}
 #accueil button{background:#ffd25e;color:#43092f}
 @media(max-width:480px){footer p{font-size:16px;max-width:32ch}#go{order:-1;width:100%}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#env{display:none}}
 </style>
 </head>
 <body class="intro nom">
@@ -60,6 +86,11 @@ input::placeholder{color:#fff1dccc}
   <button>Continuer</button>
 </form>
 <section id="lettre" aria-labelledby="cher">
+  <div id="env" aria-hidden="true"><div id="boite">
+    <div id="dos"></div><div id="feuille"></div>
+    <div id="devant"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M0 0 150 112 300 0V194a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6Z" fill="#e0506f"/><path d="M4 198 138 92q12-9 24 0L296 198Z" fill="#ec6680"/></svg></div>
+    <div id="rabat"><svg viewBox="0 0 300 200"><path d="M4 0H296L162 118q-12 10-24 0Z" fill="#f07f95"/><circle cx="150" cy="112" r="25" fill="#8f1436"/><circle cx="150" cy="110" r="21" fill="#b81f49"/><path d="M150 122c-18-12-13-24-6-24 4 0 6 4 6 5 0-1 2-5 6-5 7 0 12 12-6 24Z" fill="#ffd9c2"/></svg></div>
+  </div></div>
   <div id="papier">
     <h2 id="cher" tabindex="-1"></h2>
     <div id="texte"></div>
@@ -109,6 +140,12 @@ const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random(
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
 const C = h => new T.Color(h).convertSRGBToLinear();
 
+/* ---------- Relief des pages ---------- */
+let surSuite = () => {};
+{ const h = document.querySelector('header h1'); let i = 0; h.setAttribute('aria-label', h.textContent);
+  h.innerHTML = h.textContent.split(' ').map(m => `<span aria-hidden="true">${[...m].map(l => `<i style="--i:${i++}">${l}</i>`).join('')}</span>`).join(' ');
+  if (!calm) addEventListener('pointermove', e => { const d = document.body.style; d.setProperty('--ry', (e.clientX / innerWidth - .5) * 14 + 'deg'); d.setProperty('--rx', (.5 - e.clientY / innerHeight) * 9 + 'deg') }); }
+
 /* ---------- Prénom ---------- */
 let nom = PRENOM;
 if (!nom) try { nom = localStorage.getItem('anniv-prenom-valide') || '' } catch {}
@@ -135,8 +172,8 @@ function lettre() {
   document.body.classList.remove('nom'); document.body.classList.add('intro', 'mot');
   $('lettre').scrollTop = 0; $('cher').focus({ preventScroll: true });
 }
-$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('go').focus({ preventScroll: true }) };
-$('relire').onclick = lettre;
+$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('go').focus({ preventScroll: true }); surSuite() };
+$('relire').onclick = () => { $('lettre').classList.add('vite'); lettre() };
 
 /* ---------- Son ---------- */
 let ac, master, sonOn = true, prochaine = 0;
@@ -192,26 +229,48 @@ if (!gl) {
   $('info').textContent = "Ce navigateur n'affiche pas la 3D, mais le cœur y est : très belle journée à toi !";
   $('go').hidden = $('son').hidden = true;
 } else {
-gl.outputEncoding = T.sRGBEncoding;
+gl.outputEncoding = T.sRGBEncoding; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .92;
+gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
 const scene = new T.Scene(), monde = new T.Group(), cam = new T.PerspectiveCamera(40, 1, .5, 400);
 scene.add(monde);
-const U = { t: { value: 0 }, n: { value: 0 }, S: { value: 1 }, flip: { value: 1 } };
+const U = { t: { value: 0 }, n: { value: 0 }, S: { value: 1 }, flip: { value: 1 }, mo: { value: new T.Vector2(-.1, .45) } };
+
+/* Environnement que reflètent glaçage, cerises, or et ballons */
+{ const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+  [[0, '#5b2748'], [.25, '#a84a62'], [.45, '#e79a7c'], [.52, '#e8a884'], [.72, '#7d3350'], [1, '#3b1230']].forEach(([k, h]) => g.addColorStop(k, h));
+  x.fillStyle = g; x.fillRect(0, 0, 512, 256); x.filter = 'blur(7px)'; x.fillStyle = '#fff';
+  x.fillRect(60, 40, 70, 46); x.fillRect(330, 30, 46, 62); x.beginPath(); x.arc(230, 110, 22, 0, 7); x.fill();
+  const t = new T.CanvasTexture(c); t.mapping = T.EquirectangularReflectionMapping; t.encoding = T.sRGBEncoding;
+  const p = new T.PMREMGenerator(gl); scene.environment = p.fromEquirectangular(t).texture; }
+const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5200; i++) { const v = rnd(70, 190) | 0; x.fillStyle = `rgba(${v},${v},${v},.35)`; x.beginPath(); x.arc(rnd(256), rnd(256), rnd(.6, 3.2), 0, 7); x.fill() }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 2); return t })();
+const mats = [];
 
 /* Ciel : crépuscule vers nuit, soleil et étoiles */
 const ciel = new T.Mesh(new T.SphereGeometry(200, 48, 32), new T.ShaderMaterial({
   side: T.BackSide, depthWrite: false, uniforms: U,
   vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 d;uniform float t,n;
+  fragmentShader: `varying vec3 d;uniform float t,n;uniform vec2 mo;
   float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}
+  float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+  float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
   void main(){vec3 v=normalize(d);float y=max(v.y,0.);
-  vec3 a=mix(vec3(1.,.78,.52),vec3(.94,.36,.36),smoothstep(0.,.16,y));a=mix(a,vec3(.36,.07,.27),smoothstep(.12,.55,y));
-  vec3 b=mix(vec3(.10,.36,.38),vec3(.015,.10,.14),smoothstep(0.,.34,y));b=mix(b,vec3(.008,.04,.07),smoothstep(.3,.8,y));
-  vec3 s=normalize(vec3(0.,.10-n*.34,-1.));float r=distance(v,s);
-  a+=vec3(1.,.5,.2)*.30*exp(-r*5.);a=mix(a,mix(vec3(1.,.93,.70),vec3(1.,.70,.42),smoothstep(-.16,.16,s.y-v.y)),1.-smoothstep(.168,.171,r));
-  vec3 c=mix(a,b,smoothstep(0.,1.,n));
+  vec3 a=mix(vec3(1.,.74,.46),vec3(.93,.36,.36),smoothstep(0.,.17,y));a=mix(a,vec3(.33,.08,.29),smoothstep(.12,.58,y));
+  vec3 b=mix(vec3(.10,.33,.37),vec3(.015,.10,.15),smoothstep(0.,.34,y));b=mix(b,vec3(.008,.035,.07),smoothstep(.3,.8,y));
+  vec3 s=normalize(vec3(0.,.12-n*.36,-1.));float r=distance(v,s);
+  a+=vec3(1.,.52,.2)*.42*exp(-r*4.2);
+  a=mix(a,mix(vec3(1.,.97,.82),vec3(1.,.74,.42),smoothstep(-.13,.13,s.y-v.y)),1.-smoothstep(.128,.134,r));
   vec3 q=v*95.,i=floor(q);float k=h(i);float e=length(fract(q)-.5);
-  c+=step(.985,k)*smoothstep(.32,.0,e)*n*(.55+.45*sin(t*2.+k*900.))*smoothstep(.03,.25,y);
-  gl_FragColor=vec4(c,1.);}`
+  b+=step(.982,k)*smoothstep(.32,.0,e)*(.55+.45*sin(t*2.+k*900.))*smoothstep(.03,.25,y);
+  vec3 l=normalize(vec3(mo.x,mo.y-(1.-n)*.7,-1.));float m=distance(v,l);
+  b+=vec3(.42,.62,.62)*.34*exp(-m*9.);b=mix(b,vec3(.93,.95,.86)*(.72+.34*fb((v.xy-l.xy)*70.)),1.-smoothstep(.036,.039,m));
+  vec2 cq=v.xz/(y+.16)*vec2(.9,1.5)+vec2(t*.016,t*.004);float f=fb(cq),f2=fb(cq+vec2(.0,.28));
+  float cl=smoothstep(.44,.80,f)*smoothstep(.015,.13,y);
+  a=mix(a,mix(vec3(.55,.19,.36),vec3(1.,.80,.58),clamp(exp(-r*1.7)*.85+(f-f2)*2.4+.12,0.,1.)),cl*.82);
+  b=mix(b,vec3(.05,.13,.17)+vec3(.30,.42,.42)*(exp(-m*3.5)*.7+max(f-f2,0.)*.5),cl*.72);
+  gl_FragColor=vec4(mix(a,b,smoothstep(0.,1.,n)),1.);}`
 }));
 monde.add(ciel);
 
@@ -223,7 +282,7 @@ const collines = [[-120, 11, '#c9485c', '#0c3a42', 3], [-95, 6.5, '#8d2650', '#0
     s.lineTo(x, h * bord * (.55 + .28 * Math.sin(x * .05 + g) + .17 * Math.sin(x * .13 + g * 2)));
   }
   s.lineTo(170, -1);
-  const m = new T.Mesh(new T.ShapeGeometry(s), new T.MeshBasicMaterial()); m.position.z = z; monde.add(m);
+  const m = new T.Mesh(new T.ShapeGeometry(s), new T.MeshBasicMaterial({ toneMapped: false })); m.position.z = z; monde.add(m);
   return { m, j: C(j), n: C(n) };
 });
 
@@ -233,12 +292,17 @@ face.position.set(-9, 12, 16); dos.position.set(6, 7, -18);
 const feu = new T.PointLight(C('#ffb347'), 0, 24, 1.6), flash = new T.PointLight(0xffffff, 0, 130, 1);
 feu.position.set(0, 9.6, 1.5); flash.position.set(0, 24, 8);
 monde.add(hemi, face, dos, feu, flash);
+face.castShadow = true; face.shadow.mapSize.set(1024, 1024); face.shadow.bias = -.0006; face.shadow.normalBias = .04; face.shadow.radius = 5;
+Object.assign(face.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 2, far: 48 });
 
 /* Gâteau */
 const gateau = new T.Group(); monde.add(gateau);
-const mat = (c, r = .55, o = {}) => new T.MeshStandardMaterial({ color: C(c), roughness: r, ...o });
+const mat = (c, r = .55, o = {}) => { const m = new T.MeshPhysicalMaterial({ color: C(c), roughness: r, envMapIntensity: .6, ...o }); mats.push(m); return m };
+const tiers = [0, 1, 2].map(() => { const g = new T.Group(); g.visible = false; gateau.add(g); return g });
+const cires = tiers.map(t => { const g = new T.Group(); t.add(g); return g }), cadeaux = [];
+let hote = gateau;
 const lathe = (pts, m, seg = 96) => new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), seg), m);
-const creme = mat('#fff1dc', .6), or = mat('#e9b04a', .3, { metalness: .35 });
+const creme = mat('#fff0da', .5, { clearcoat: .25, clearcoatRoughness: .5 }), or = mat('#e9a93c', .22, { metalness: .85, envMapIntensity: 1.3 });
 const M4 = new T.Matrix4(), QQ = new T.Quaternion(), VP = new T.Vector3(), VS = new T.Vector3();
 function semis(geo, m, liste, couleur) {
   const im = new T.InstancedMesh(geo, m, liste.length);
@@ -246,7 +310,7 @@ function semis(geo, m, liste, couleur) {
     im.setMatrixAt(i, M4.compose(VP.set(x, y, z), QQ.setFromEuler(new T.Euler(0, ry, 0)), VS.set(s, s, s)));
     if (couleur) im.setColorAt(i, C(couleur[i % couleur.length]));
   });
-  im.frustumCulled = false; gateau.add(im); return im;
+  im.frustumCulled = false; hote.add(im); return im;
 }
 const anneau = (n, r, y, s, ph = 0) => Array.from({ length: n }, (_, i) => { const a = (i + ph) / n * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r, s, -a] });
 
@@ -255,8 +319,9 @@ gateau.add(lathe([[0, .1], [5.2, .05], [6.1, .45], [6.25, .7], [6.1, .78], [5.3,
 semis(new T.SphereGeometry(.26, 16, 12), or, anneau(44, 6.18, .68, 1));
 
 const ETAGES = [[4.3, 2.5, .6, '#ef6f86', '#fff1dc', 9], [3.05, 2.1, 3.1, '#fff1dc', '#d92c55', 7], [1.9, 1.8, 5.2, '#2fa39a', '#fff1dc', 5]];
-ETAGES.forEach(([r, h, y, corps, glace, k]) => {
-  const b = lathe([[0, 0], [r, 0], [r, h - .2], [r - .1, h], [0, h]], mat(corps, .7)); b.position.y = y; gateau.add(b);
+ETAGES.forEach(([r, h, y, corps, glace, k], et) => {
+  hote = tiers[et];
+  const b = lathe([[0, 0], [r, 0], [r, h - .2], [r - .1, h], [0, h]], mat(corps, .72, { bumpMap: grain, bumpScale: .035 })); b.position.y = y; hote.add(b);
   const g = new T.PlaneGeometry(1, 1, 220, 22), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const a = (p.getX(i) + .5) * TAU - Math.PI / 2, s = .5 - p.getY(i);
@@ -267,14 +332,24 @@ ETAGES.forEach(([r, h, y, corps, glace, k]) => {
     else { const q = (s - .5) / .5; rr = r + .1 * Math.sqrt(Math.max(0, 1 - q ** 6)); yy = h - .12 - coul * q }
     p.setXYZ(i, Math.cos(a) * rr, y + yy, Math.sin(a) * rr);
   }
+  { const q = g.index.array; for (let i = 0; i < q.length; i += 3) { const w = q[i]; q[i] = q[i + 1]; q[i + 1] = w } } // faces vers l'extérieur
   g.computeVertexNormals();
-  gateau.add(new T.Mesh(g, mat(glace, .35, { side: T.DoubleSide })));
+  hote.add(new T.Mesh(g, mat(glace, .28, { side: T.DoubleSide, clearcoat: .8, clearcoatRoughness: .18 })));
   semis(new T.SphereGeometry(.15, 14, 10), glace === '#d92c55' ? mat('#d92c55', .4) : creme, anneau(Math.round(r * 19), r + .06, y + .13, 1));
 });
 // Rosettes de chantilly et cerises
 const rosette = new T.LatheGeometry([[0, 0], [.3, 0], [.34, .1], [.27, .2], [.25, .24], [.2, .32], [.17, .35], [.1, .45], [0, .56]].map(p => new T.Vector2(...p)), 14);
-semis(rosette, creme, [...anneau(26, 3.95, 3.18, 1), ...anneau(18, 2.7, 5.28, .95), ...anneau(12, 1.62, 7.08, .8)]);
-semis(new T.SphereGeometry(.2, 18, 14), mat('#c3123b', .18), [...anneau(13, 3.95, 3.75, 1), ...anneau(9, 2.7, 5.8, .95)]);
+const cerise = mat('#b80d30', .12, { clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1 }), queue = mat('#5d6b2a', .6);
+const tige = new T.CylinderGeometry(.014, .02, .34, 6); tige.translate(0, .32, 0); tige.rotateZ(.25);
+[[26, 3.95, 3.18, 1, 13, 3.75], [18, 2.7, 5.28, .95, 9, 5.8], [12, 1.62, 7.08, .8, 0, 0]].forEach(([n, R, y, e, nc, yc], i) => {
+  hote = tiers[i]; semis(rosette, creme, anneau(n, R, y, e));
+  if (nc) { semis(new T.SphereGeometry(.2, 24, 18), cerise, anneau(nc, R, yc, 1)); semis(tige, queue, anneau(nc, R, yc, 1)) }
+});
+// Vermicelles en sucre sur l'étage du milieu, perles d'or sur celui du haut
+{ const n = 230, g = new T.CylinderGeometry(.028, .028, .17, 7), im = new T.InstancedMesh(g, mat('#ffffff', .35, { clearcoat: .6 }), n), o = new T.Object3D();
+  for (let i = 0; i < n; i++) { const a = rnd(TAU), y = 3.25 + rnd() ** 1.5 * 1.3; o.position.set(Math.cos(a) * 3.07, y, Math.sin(a) * 3.07); o.rotation.set(0, -a, 0); o.rotateX(rnd(TAU)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, C(['#d92c55', '#ffc53d', '#2fa39a', '#ff8a5c', '#7fc6ff'][i % 5])) }
+  im.frustumCulled = false; tiers[1].add(im);
+  hote = tiers[2]; semis(new T.SphereGeometry(.07, 12, 10), or, [...anneau(22, 1.93, 5.62, 1), ...anneau(22, 1.93, 5.86, 1, .5)]); hote = gateau; }
 
 // Bougies
 const spots = [...anneau(13, 3.45, 3.18, 1, .5), ...anneau(9, 2.24, 5.28, 1, .5), ...anneau(6, 1.0, 7.08, 1), [0, 7.08, 0, 1.25]];
@@ -283,9 +358,11 @@ const ct = document.createElement('canvas'); ct.width = ct.height = 64;
   for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(64, i * 32 + 32); x.lineTo(64, i * 32 + 46); x.lineTo(0, i * 32 + 14); x.fill() } }
 const raye = new T.CanvasTexture(ct); raye.wrapS = raye.wrapT = T.RepeatWrapping; raye.repeat.set(1, 2); raye.encoding = T.sRGBEncoding;
 const cire = new T.CylinderGeometry(.085, .085, 1.05, 14); cire.translate(0, .52, 0);
-semis(cire, new T.MeshStandardMaterial({ map: raye, roughness: .5 }), spots, ['#ffffff', '#ffd25e', '#7fd6cc']);
 const meche = new T.CylinderGeometry(.018, .018, .16, 6); meche.translate(0, 1.11, 0);
-semis(meche, mat('#33201c'), spots);
+const coulure = new T.SphereGeometry(.1, 14, 10); coulure.scale(1, .55, 1); coulure.translate(0, 1.03, 0);
+const mCire = mat('#ffffff', .38, { map: raye, clearcoat: .4 }), mNoir = mat('#33201c'), mFond = mat('#fff4e2', .3, { clearcoat: .7 });
+[[0, 13], [13, 22], [22, 29]].forEach(([a, b], i) => { const l = spots.slice(a, b); hote = cires[i]; semis(cire, mCire, l, ['#ffffff', '#ffd25e', '#7fd6cc']); semis(coulure, mFond, l); semis(meche, mNoir, l) });
+hote = gateau;
 
 const vPoint = (corps) => `uniform float t,n,S;attribute float a,b;varying float va,vb;void main(){va=a;vb=b;vec3 p=position;float z=1.;${corps}vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=z*S/-m.z;}`;
 const points = (attrs, vs, fs, u = U, add = true) => {
@@ -295,15 +372,18 @@ const points = (attrs, vs, fs, u = U, add = true) => {
   p.frustumCulled = false; return p;
 };
 // Flammes (a : intensité, b : graine)
-const N = spots.length, fPos = new Float32Array(N * 3), fA = new Float32Array(N).fill(1), fB = Float32Array.from({ length: N }, () => rnd(10));
+const N = spots.length, fPos = new Float32Array(N * 3), fA = new Float32Array(N), fB = Float32Array.from({ length: N }, () => rnd(10));
 spots.forEach(([x, y, z, s], i) => fPos.set([x, y + 1.4 * s, z], i * 3));
 const flammes = points({ position: [fPos, 3], a: [fA, 1], b: [fB, 1] }, vPoint('z=1.9*a;'),
   `uniform float t,flip;varying float va,vb;void main(){if(va<.02)discard;vec2 p=(gl_PointCoord-.5)*2.;p.y*=-flip;
-  p.x+=(sin(t*9.+vb*7.)+.5*sin(t*17.+vb*3.))*.035*(p.y+.6);
-  float glow=exp(-dot(p,p)*5.)*.42*(1.-smoothstep(.7,1.,length(p)));
-  float y=(p.y+.36)/.86;float w=.17*sqrt(max(0.,y))*(1.-y)*2.1;float f=step(0.,y)*step(y,1.)*smoothstep(w,w*.45,abs(p.x));
-  vec3 c=mix(vec3(1.,.42,.08),vec3(1.,.93,.62),smoothstep(w,.0,abs(p.x))*(1.-y*.6));
-  gl_FragColor=vec4(c*f*1.2+vec3(1.,.55,.18)*glow,1.);}`);
+  float hh=clamp((p.y+.4)/.95,0.,1.);
+  p.x+=(sin(t*7.+vb*7.-p.y*3.)+.6*sin(t*15.+vb*3.-p.y*6.))*.06*hh*hh;
+  float glow=exp(-dot(p,p)*5.)*.36*(1.-smoothstep(.7,1.,length(p)));
+  float y=(p.y+.38)/(.86+.09*sin(t*11.+vb*9.)+.05*sin(t*23.+vb));float w=.36*sqrt(max(0.,y))*pow(max(0.,1.-y),1.15);
+  float x=abs(p.x)/max(w,.001),f=step(0.,y)*step(y,1.)*smoothstep(1.,.55,x);
+  vec3 c=mix(vec3(1.,.36,.05),vec3(1.,.86,.42),smoothstep(1.,.35,x));c=mix(c,vec3(1.,.98,.86),smoothstep(.62,.0,x)*smoothstep(.95,.35,y));
+  c=mix(c,vec3(.16,.34,1.),smoothstep(.17,.0,y)*.85);f*=mix(.55,1.,smoothstep(.02,.26,y));
+  gl_FragColor=vec4(c*f*1.15+vec3(1.,.5,.16)*glow*va,1.);}`);
 gateau.add(flammes);
 
 // Cadeaux au pied du gâteau
@@ -312,20 +392,32 @@ gateau.add(flammes);
   const mc = mat(c, .5), mr = mat(r, .35);
   B(1, .8, 1, .4, mc); B(1.08, .2, 1.08, .85, mc); B(.18, .97, 1.1, .485, mr); B(1.1, .97, .18, .485, mr);
   for (const k of [-1, 1]) { const o = new T.Mesh(new T.TorusGeometry(.17, .055, 10, 22), mr); o.position.set(k * .17, 1.08, 0); o.scale.set(1.2, .8, 1); o.rotation.z = k * .5; g.add(o) }
-  g.position.set(x, .6, z); g.scale.setScalar(s); g.rotation.y = ry; gateau.add(g);
+  g.position.set(x, .6, z); g.scale.setScalar(s); g.rotation.y = ry; gateau.add(g); cadeaux.push([g, s]); g.visible = false;
 });
 
 // Ballons
 const bGeo = new T.SphereGeometry(1, 32, 24); { const p = bGeo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 0) p.setXYZ(i, p.getX(i) * (1 + y * .22), y * 1.22, p.getZ(i) * (1 + y * .22)) } bGeo.computeVertexNormals() }
 const ballons = [[-6.7, 9.6, -1, '#d92c55'], [-7.9, 7.6, .2, '#ffd25e'], [-5.6, 7.7, -2.2, '#2fa39a'], [-7.0, 11.8, -2.4, '#fff1dc'], [6.6, 9.1, -1, '#2fa39a'], [7.9, 10.9, -1.6, '#d92c55'], [5.7, 11.3, -2.6, '#ffd25e'], [7.9, 7.3, 0, '#ff8a5c']].map(([x, y, z, c], i) => {
-  const g = new T.Group(), m = new T.Mesh(bGeo, new T.MeshPhongMaterial({ color: C(c), specular: 0x777777, shininess: 70, emissive: C(c), emissiveIntensity: .1 }));
+  const g = new T.Group(), m = new T.Mesh(bGeo, mat(c, .2, { clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1, emissive: C(c), emissiveIntensity: .12 }));
   const k = new T.Mesh(new T.ConeGeometry(.13, .2, 10), m.material); k.position.y = -1.28;
-  const ax = Math.sign(x) * 5.6;
-  const cu = new T.QuadraticBezierCurve3(new T.Vector3(0, -1.35, 0), new T.Vector3((ax - x) * .2, (-y + .8) * .6, 0), new T.Vector3(ax - x, -y + .8, -z));
-  const f = new T.Line(new T.BufferGeometry().setFromPoints(cu.getPoints(24)), new T.LineBasicMaterial({ color: C('#ffe9d6'), transparent: true, opacity: .55 }));
-  g.add(m, k, f); g.position.set(x, y, z); monde.add(g);
-  return { g, x, y, c, ph: i * 1.7 };
+  const f = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: C('#ffe9d6'), transparent: true, opacity: .6 }));
+  f.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(75), 3)); f.frustumCulled = false; monde.add(f);
+  g.add(m, k); g.position.set(x, y, z); g.scale.setScalar(rnd(.92, 1.1)); monde.add(g);
+  return { g, f, x, y, z, c, ph: i * 1.7, ax: Math.sign(x) * 5.6, v: new T.Vector3() };
 });
+function vole(b, t, dt) {
+  const p = b.g.position, v = b.v, raf = .6 + .4 * Math.sin(t * .23) + .5 * Math.sin(t * .61 + 1);
+  v.x += ((b.x - p.x) * 3.2 + (Math.sin(t * .9 + b.ph) + .5 * Math.sin(t * 2.1 + b.ph * 2)) * .9 * raf - v.x * .9) * dt;
+  v.y += ((b.y - p.y) * 4 + Math.sin(t * 1.3 + b.ph) * .8 - v.y * 1.1) * dt;
+  v.z += ((b.z - p.z) * 3.2 + Math.cos(t * .8 + b.ph) * .9 * raf - v.z * .9) * dt;
+  p.addScaledVector(v, dt); b.g.rotation.set(v.z * .12, Math.sin(t * .3 + b.ph) * .6, -v.x * .14);
+}
+function ficelle(b) {
+  b.f.visible = b.g.visible; const a = b.f.geometry.attributes.position, p = b.g.position, x0 = p.x - b.g.rotation.z * -1.35, y0 = p.y - 1.36, z0 = p.z;
+  const cx = lerp(x0, b.ax, .25) - b.v.x * .8, cy = lerp(y0, .8, .62), cz = z0 * .6 - b.v.z * .8;
+  for (let i = 0; i < 25; i++) { const k = i / 24, u = 1 - k; a.setXYZ(i, u * u * x0 + 2 * u * k * cx + k * k * b.ax, u * u * y0 + 2 * u * k * cy + k * k * .8, u * u * z0 + 2 * u * k * cz) }
+  a.needsUpdate = true;
+}
 
 /* Lanternes volantes */
 const NL = 110, lp = new Float32Array(NL * 3), la = new Float32Array(NL), lb = new Float32Array(NL);
@@ -407,8 +499,22 @@ function ecris(s, duree) {
   eclat = 1; flash.color.setRGB(1, .85, .6); flash.position.set(0, cy, 2); souffle(1, 300, .6);
 }
 
-/* Fumée et confettis */
-const NC = 420, conf = new T.InstancedMesh(new T.PlaneGeometry(.26, .15), new T.MeshBasicMaterial({ side: T.DoubleSide }), NC), cs = [];
+/* Fumée des mèches et nuages de sucre */
+const NS = 700, SM = { position: [new Float32Array(NS * 3), 3], v: [new Float32Array(NS * 3), 3], d: [new Float32Array(NS * 4).fill(-99), 4] };
+let si0 = 0;
+const fumees = points(SM, `uniform float t,S;attribute vec3 v;attribute vec4 d;varying float al,wh;
+  void main(){float e=t-d.x,l=e/d.y;if(l<0.||l>1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
+  vec3 p=position+v*(1.-exp(-1.4*e))/1.4;p.y+=d.w*e*.95;p.x+=sin(e*2.6+d.x*2.+p.y*1.4)*.16*e*d.w;p.z+=cos(e*2.1+d.x*3.)*.12*e*d.w;
+  vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=d.z*(.35+l*1.5)*S/-m.z;al=smoothstep(0.,.08,l)*pow(1.-l,1.6);wh=1.-d.w;}`,
+  `varying float al,wh;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(vec3(.80,.77,.80),vec3(1.,.93,.86),wh),exp(-r*r*3.5)*(1.-smoothstep(.75,1.,r))*al*mix(.26,.5,wh));}`, U, false);
+gateau.add(fumees);
+function bouffee(x, y, z, vx, vy, vz, t0, vie, ta, monte) {
+  const i = si0; si0 = (si0 + 1) % NS; SM.position[0].set([x, y, z], i * 3); SM.v[0].set([vx, vy, vz], i * 3); SM.d[0].set([t0, vie, ta, monte], i * 4);
+  for (const k in SM) fumees.geometry.attributes[k].needsUpdate = true;
+}
+
+/* Confettis */
+const NC = 420, conf = new T.InstancedMesh(new T.PlaneGeometry(.26, .15), mat('#ffffff', .3, { side: T.DoubleSide, metalness: .25, envMapIntensity: 1.2 }), NC), cs = [];
 for (let i = 0; i < NC; i++) { conf.setColorAt(i, C(['#d92c55', '#ffd25e', '#5fe6d4', '#fff1dc', '#ff8a5c'][i % 5])); cs.push({ p: new T.Vector3(0, -9, 0), v: new T.Vector3(), r: new T.Euler(rnd(6), rnd(6), 0), w: rnd(2, 7), on: false }) }
 conf.frustumCulled = false; conf.visible = false; monde.add(conf);
 let ci = 0;
@@ -416,23 +522,75 @@ function confettis(n, x, y, z, f) { conf.visible = true; for (let i = 0; i < n; 
 
 /* Eau : reflet réel du monde, déformé par les vagues */
 const rt = new T.WebGLRenderTarget(4, 4); rt.texture.encoding = T.sRGBEncoding;
-const UE = { t: U.t, n: U.n, m: { value: rt.texture }, R: { value: new T.Vector2() } };
+const ondes = Array.from({ length: 8 }, () => new T.Vector4(0, 0, -99, 0)); let oi = 0;
+const onde = (x, z, f = 1) => ondes[oi++ % 8].set(x, z, U.t.value, f);
+const UE = { mo: U.mo, t: U.t, n: U.n, m: { value: rt.texture }, R: { value: new T.Vector2() }, o: { value: ondes } };
 const eau = new T.Mesh(new T.PlaneGeometry(420, 420), new T.ShaderMaterial({ uniforms: UE,
   vertexShader: 'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
-  fragmentShader: `varying vec3 w;uniform float t,n;uniform sampler2D m;uniform vec2 R;
-  void main(){float d=distance(w,cameraPosition),k=1./(1.+d*.035);vec2 p=w.xz;
-  float a=sin(p.y*1.7+t*1.3+sin(p.x*.5+t*.4)*1.6)+.6*sin(p.y*3.9-t*1.7+p.x*.8)+.4*sin(p.x*2.3+p.y*6.1+t*2.2);
-  vec2 u=gl_FragCoord.xy/R+vec2(a*.0105,a*.006)*k;u=clamp(u,.002,.998);
-  vec3 c=texture2D(m,u).rgb;vec3 s=mix(vec3(.30,.05,.20),vec3(.0,.07,.09),n);
-  c=mix(c,s,.24+.22*k);c+=mix(vec3(1.,.72,.45),vec3(.3,.7,.7),n)*smoothstep(1.35,1.95,a)*.13*k;gl_FragColor=vec4(c,1.);}` }));
+  fragmentShader: `varying vec3 w;uniform float t,n;uniform sampler2D m;uniform vec2 R,mo;uniform vec4 o[8];
+  void main(){float d=distance(w,cameraPosition),k=1./(1.+d*.03);vec2 p=w.xz,g=vec2(0.),dir=vec2(.36,.93);float a=.5,f=.6;
+  for(int i=0;i<7;i++){float ph=dot(dir,p)*f+t*(.6+f*.5);g+=dir*cos(ph)*a;p+=dir*sin(ph)*.22;dir=mat2(.62,.78,-.78,.62)*dir;if(i==3)dir=vec2(-.3,.95);a*=.82;f*=1.5;}
+  g*=.62;
+  for(int i=0;i<8;i++){float e=t-o[i].z;if(e<0.||e>6.)continue;vec2 q=w.xz-o[i].xy;float l=length(q),x=l-e*3.6;g+=q/max(l,.01)*sin(x*4.5)*exp(-x*x*.55-e*.75)*o[i].w*3.2;}
+  float ch=length(w.xz);g+=w.xz/max(ch,.01)*sin(ch*3.2-t*2.6)*exp(-max(ch-6.,0.)*.42)*.5;
+  vec2 u=gl_FragCoord.xy/R+vec2(g.x*.013,g.y*.022)*k;u=clamp(u,.002,.998);
+  vec3 V=normalize(cameraPosition-w),nn=normalize(vec3(-g.x*.12*k*2.,1.,-g.y*.12*k*2.));
+  float F=.30+.70*pow(1.-max(dot(V,nn),0.),2.6);
+  vec3 c=mix(mix(vec3(.24,.045,.19),vec3(.0,.055,.085),n),texture2D(m,u).rgb,F);
+  vec3 r=reflect(-V,nn);
+  c+=vec3(1.,.72,.42)*pow(max(dot(r,normalize(vec3(0.,.12-n*.36,-1.))),0.),240.)*1.1*(1.-n);
+  c+=vec3(.75,.92,.9)*pow(max(dot(r,normalize(vec3(mo.x,mo.y-(1.-n)*.7,-1.))),0.),320.)*1.3*n;
+  gl_FragColor=vec4(c,1.);}` }));
 eau.rotation.x = -Math.PI / 2; scene.add(eau);
+
+/* Halo lumineux : image réduite, seuillée, floutée puis ajoutée */
+const flou = [0, 1].map(() => new T.WebGLRenderTarget(4, 4)); flou.forEach(f => f.texture.encoding = T.sRGBEncoding);
+const camQ = new T.Camera(), quad = new T.Mesh(new T.PlaneGeometry(2, 2)), scQ = new T.Scene(); quad.frustumCulled = false; scQ.add(quad);
+const passeQ = (fs, u, o = {}) => new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: fs, ...o });
+const UQ = { m: { value: null }, d: { value: new T.Vector2() }, s: { value: 0 } };
+const mFlou = passeQ(`varying vec2 v;uniform sampler2D m;uniform vec2 d;uniform float s;vec3 T(vec2 u){vec3 c=texture2D(m,u).rgb;float l=max(c.r,max(c.g,c.b))*.4+dot(c,vec3(.33))*.6;return c*mix(1.,smoothstep(.88,1.,l),s);}
+  void main(){vec3 c=T(v)*.227;c+=(T(v+d*1.38)+T(v-d*1.38))*.316;c+=(T(v+d*3.23)+T(v-d*3.23))*.0703;gl_FragColor=vec4(c,1.);}`, UQ);
+const mAjout = passeQ('varying vec2 v;uniform sampler2D m;uniform float f;void main(){gl_FragColor=vec4(texture2D(m,v).rgb*f,1.);}', { m: { value: flou[0].texture }, f: { value: .42 } }, { transparent: true, blending: T.AdditiveBlending });
+let halo = true;
+function lueur() {
+  const w = flou[0].width, h = flou[0].height; quad.material = mFlou;
+  [[1, 0, 1], [0, 1, 0], [2.4, 0, 0], [0, 2.4, 0], [5, 0, 0], [0, 5, 0]].forEach(([x, y, s], i) => { UQ.m.value = flou[i % 2].texture; UQ.d.value.set(x / w, y / h); UQ.s.value = s; gl.setRenderTarget(flou[1 - i % 2]); gl.render(scQ, camQ) });
+  gl.setRenderTarget(null); quad.material = mAjout; gl.autoClear = false; gl.render(scQ, camQ); gl.autoClear = true;
+}
+gateau.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true }); ballons.forEach(b => b.g.traverse(o => { if (o.isMesh) o.castShadow = true }));
+
+/* Construction du gâteau : chaque étage tombe, rebondit, puis les bougies poussent et s'allument */
+let asm = -1, pret = false, secousse = 0, tangage = 0; const touche = [0, 0, 0];
+surSuite = () => {
+  if (asm >= 0) return; asm = calm ? U.t.value - 99 : U.t.value; if (calm) touche.fill(1);
+  $('go').disabled = true; info('Attention… ton gâteau arrive !');
+};
+function impact(i) {
+  const [r, , y] = ETAGES[i], t = U.t.value; secousse = 1 - i * .2; tangage = .05; souffle(.4, 130, 1.3); souffle(.2, 900, .15); if (ac) note(midi([60, 64, 67][i]), ac.currentTime, 1.2, .16);
+  onde(0, 0, 1.2 - i * .25);
+  for (let k = 0; k < 46; k++) { const a = rnd(TAU), v = rnd(2, 4.6); bouffee(Math.cos(a) * r, y + rnd(.3), Math.sin(a) * r, Math.cos(a) * v, rnd(.3, 1.6), Math.sin(a) * v, t, rnd(.7, 1.5), rnd(.8, 1.7), 0) }
+}
+const ressort = x => x <= 0 ? .001 : x > 3 ? 1 : 1 - Math.exp(-5.5 * x) * Math.cos(11 * x);
+function construit(t) {
+  const a = asm < 0 ? -1 : t - asm;
+  tiers.forEach((g, i) => {
+    const e = a - .5 - i * .6, F = .55, y = ETAGES[i][2]; g.visible = e > 0; if (e <= 0) return;
+    let chute = 0, q = 1; if (e < F) { chute = 24 * (1 - (e / F) ** 2); q = 1.08 } else { q = 1 - .22 * Math.exp(-4.2 * (e - F)) * Math.cos(14 * (e - F)); if (!touche[i]) { touche[i] = 1; impact(i) } }
+    const l = 1 / Math.sqrt(q); g.scale.set(l, q, l); g.position.y = chute + y * (1 - q);
+    const s = ressort(a - 2.5 - i * .22), yb = spots[[0, 13, 22][i]][1]; cires[i].scale.y = s; cires[i].position.y = yb * (1 - s);
+  });
+  cadeaux.forEach(([g, s], i) => { const k = ressort(a - 2.7 - i * .15); g.visible = a > 2.7 + i * .15; g.scale.set(s, s * k, s); g.position.y = .6 });
+  if (a > 4.9 && !pret) { pret = true; $('go').disabled = false; info('Fais un vœu, puis passe le doigt sur les flammes pour les souffler.') }
+  return a;
+}
 
 /* ---------- Déroulé ---------- */
 let nuit = false, allumees = N, sx = 0, sy = 0, tour = 0, partie = 0;
 const eteint = new Uint8Array(N);
 function info(s) { $('info').textContent = s }
 function eteins(i) {
-  if (eteint[i]) return;
+  if (eteint[i] || !pret) return;
+  for (let k = 0; k < 13; k++) bouffee(fPos[i * 3], fPos[i * 3 + 1] - .25, fPos[i * 3 + 2], rnd(-.12, .12), rnd(.1, .5), rnd(-.12, .12), U.t.value + k * .09, rnd(1.6, 2.9), rnd(.35, .7), 1);
   eteint[i] = 1; allumees--; souffle(.25, 900, .12, 'bandpass');
   if (allumees) info(allumees === 1 ? 'Plus qu’une bougie !' : `Encore ${allumees} bougies.`);
   else tombeNuit();
@@ -459,7 +617,7 @@ function rallume() {
   ballons.forEach(b => b.g.visible = true);
 }
 $('go').onclick = () => {
-  audio(); if (nuit) return rallume();
+  audio(); if (!pret) return; if (nuit) return rallume();
   souffle(1.3, 700, .5, 'bandpass'); gateau.updateMatrixWorld();
   spots.forEach((s, i) => { const v = VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld), id = partie; dans((v.x + 4) * .13, () => { if (id === partie) eteins(i) }) });
 };
@@ -468,8 +626,10 @@ function passe(e, tap) {
   const R = e.pointerType === 'touch' ? 26 : 20;
   if (tap) for (const b of ballons) if (b.g.visible) {
     const [x, y] = ecran(VP.copy(b.g.position)), r = 1.1 * U.S.value / gl.getPixelRatio() / cam.position.distanceTo(b.g.position);
-    if (Math.hypot(x - e.clientX, y - e.clientY) < r) { b.g.visible = false; confettis(40, b.g.position.x, b.g.position.y, b.g.position.z, 5); souffle(.12, 2600, .8); return }
+    if (Math.hypot(x - e.clientX, y - e.clientY) < r) { b.g.visible = false; confettis(40, b.g.position.x, b.g.position.y, b.g.position.z, 5); souffle(.12, 2600, .8); ballons.forEach(o => { const d = VP.copy(o.g.position).sub(b.g.position), l = Math.max(1, d.length()); if (o !== b) o.v.addScaledVector(d, 9 / l ** 2.4) }); return }
   }
+  const rayon = new T.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(cam).sub(cam.position).normalize();
+  if (rayon.y < -.03) { const l = -cam.position.y / rayon.y, x = cam.position.x + rayon.x * l, z = cam.position.z + rayon.z * l; if (l < 90 && Math.hypot(x, z) > 6.4 && (tap || Math.random() < .12)) { onde(x, z, tap ? 1 : .4); if (tap) { souffle(.3, 500, .25); if (nuit) return } } }
   if (!nuit) { for (let i = 0; i < N; i++) if (!eteint[i]) { const [x, y] = ecran(VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld)); if (Math.hypot(x - e.clientX, y - e.clientY) < R) eteins(i) } }
   else if (tap) {
     const v = new T.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(cam).sub(cam.position).normalize();
@@ -477,38 +637,44 @@ function passe(e, tap) {
   }
 }
 $('scene').onpointerdown = e => { audio(); passe(e, true) };
-$('scene').onpointermove = e => { sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1; if (e.buttons || e.pointerType !== 'mouse') passe(e, false) };
+$('scene').onpointermove = e => {
+  if (ballons[0].g.parent) for (const b of ballons) { const [x, y] = ecran(VP.copy(b.g.position)); if (Math.hypot(x - e.clientX, y - e.clientY) < 70) { b.v.x += Math.max(-1, Math.min(1, e.movementX * .06)); b.v.y -= Math.max(-1, Math.min(1, e.movementY * .06)) } }
+  sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1; if (e.buttons || e.pointerType !== 'mouse') passe(e, false) };
 
 /* ---------- Boucle ---------- */
-let D = 27, S = 1;
+let D = 27, S = 1, qualite = 2, lent = 0;
 function taille() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return;
-  gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false);
-  cam.aspect = w / h; cam.updateProjectionMatrix();
-  const b = gl.getDrawingBufferSize(new T.Vector2()); UE.R.value.copy(b); rt.setSize(b.x >> 1, b.y >> 1);
+  gl.setPixelRatio(Math.min(devicePixelRatio, qualite)); gl.setSize(w, h, false);
+  cam.aspect = w / h; U.mo.value.set(w < h ? -.1 : -.68, w < h ? .45 : .42); cam.updateProjectionMatrix();
+  const b = gl.getDrawingBufferSize(new T.Vector2()); UE.R.value.copy(b); rt.setSize(b.x >> 1, b.y >> 1); flou.forEach(f => f.setSize(b.x >> 2, b.y >> 2));
   S = b.y / 2 / Math.tan(cam.fov * Math.PI / 360); D = Math.max(29, 8.7 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect));
 }
-addEventListener('resize', taille); taille();
-let av = performance.now(), cx = 0, cyy = 0, vue = 0;
+addEventListener('resize', taille); addEventListener('pointermove', e => { if (document.body.classList.contains('intro')) { sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1 } });
+taille();
+let av = performance.now(), cx = 0, cyy = 0; const vueC = { R: D * 1.05, A: -.35, H: 2.6, L: 5 };
 const obj = new T.Object3D(), blanc = new T.Color();
 function image(now) {
-  const dt = Math.min(.05, (now - av) / 1000); av = now; const t = U.t.value += dt;
+  const brut = (now - av) / 1000, dt = Math.min(.05, brut); av = now;
+  // Téléphone modeste : on allège l'image plutôt que de saccader
+  if (brut < .2) { lent = lerp(lent, brut, .03); if (lent > .027 && U.t.value > 3) { if (qualite > 1.3) { qualite = 1.3; taille() } else if (halo) halo = false; else if (qualite > 1) { qualite = 1; taille() } lent = 0 } } const t = U.t.value += dt;
   for (let i = plus.length - 1; i >= 0; i--) if (plus[i][0] <= t) plus.splice(i, 1)[0][1]();
   const cible = nuit ? 1 : (1 - allumees / N) * .45, k = 1 - Math.exp(-dt * 1.3), n = U.n.value = lerp(U.n.value, cible, k);
-  vue = lerp(vue, nuit ? 1 : 0, 1 - Math.exp(-dt * .9));
+  const age = construit(t);
   if (nuit && sonOn && t > 3 && ac && prochaine && ac.currentTime > prochaine) musique();
 
-  let somme = 0; for (let i = 0; i < N; i++) { fA[i] = lerp(fA[i], eteint[i] ? 0 : 1, 1 - Math.exp(-dt * (eteint[i] ? 14 : 4))); somme += fA[i] }
+  let somme = 0; for (let i = 0; i < N; i++) { fA[i] = lerp(fA[i], eteint[i] || age < 3.3 + i * .05 ? 0 : 1, 1 - Math.exp(-dt * (eteint[i] ? 14 : 4))); somme += fA[i] }
   flammes.geometry.attributes.a.needsUpdate = true;
-  feu.intensity = somme / N * (1.5 + (calm ? 0 : .15 * Math.sin(t * 11) + .1 * Math.sin(t * 17)));
+  feu.intensity = somme / N * (.95 + (calm ? 0 : .15 * Math.sin(t * 11) + .1 * Math.sin(t * 17)));
   eclat *= Math.exp(-dt * 3.2); flash.intensity = calm ? 0 : eclat * 2.4;
-  hemi.intensity = lerp(.85, .5, n); face.intensity = lerp(.75, .42, n); dos.intensity = lerp(1.5, .35, n);
+  hemi.intensity = lerp(.42, .24, n); face.intensity = lerp(1.0, .62, n); dos.intensity = lerp(1.7, .7, n);
+  const ei = lerp(1, .32, n); for (const m of mats) m.envMapIntensity = (m.userData.e ??= m.envMapIntensity) * ei;
   hemi.color.copy(C('#ffd9c2')).lerp(C('#8fd8d8'), n); hemi.groundColor.copy(C('#8d2650')).lerp(C('#0c3a42'), n); face.color.copy(C('#ffe3cf')).lerp(C('#b9f0ea'), n);
   for (const c of collines) c.m.material.color.copy(c.j).lerp(c.n, n);
 
-  if (!calm) gateau.rotation.y = Math.sin(t * .16) * .32;
-  gateau.position.y = calm ? 0 : Math.max(0, .05 + Math.sin(t * .8) * .05);
-  for (const b of ballons) if (!calm) { b.g.position.y = b.y + Math.sin(t * .9 + b.ph) * .22; b.g.position.x = b.x + Math.sin(t * .6 + b.ph) * .15; b.g.rotation.z = Math.sin(t * .7 + b.ph) * .04 }
+  tangage *= Math.exp(-dt * 1.6); secousse *= Math.exp(-dt * 5);
+  if (!calm) { gateau.rotation.set(Math.sin(t * .7) * .009 + Math.sin(t * 7) * tangage * .5, Math.sin(t * .16) * .4, Math.cos(t * .55) * .011 + Math.cos(t * 6) * tangage * .4); gateau.position.y = .06 + Math.sin(t * .8) * .06 - Math.abs(tangage) * 2 }
+  for (const b of ballons) { if (!calm) vole(b, t, dt); ficelle(b) }
   if (conf.visible) {
     cs.forEach((c, i) => {
       if (c.on) { c.v.multiplyScalar(Math.exp(-dt * 1.1)); c.v.y -= 6 * dt; c.v.y = Math.max(c.v.y, -2.4); c.p.addScaledVector(c.v, dt); c.p.x += Math.sin(t * 3 + i) * dt * .6; c.r.x += c.w * dt; c.r.y += c.w * .6 * dt; if (c.p.y < 0) c.on = false }
@@ -516,14 +682,24 @@ function image(now) {
     }); conf.instanceMatrix.needsUpdate = true;
   }
   if (!calm) { cx = lerp(cx, sx, .04); cyy = lerp(cyy, sy, .04) }
-  const e = vue * vue * (3 - 2 * vue), d = D * lerp(1, 1.18, e);
-  cam.position.set(cx * 3.2 + (calm ? 0 : Math.sin(t * .11) * 1.2), lerp(6.8, 4.6, e) - cyy * .8, d); cam.lookAt(0, lerp(cam.aspect < .95 ? 3.4 : 5.4, cam.aspect < .95 ? 6.6 : 8.6, e), 0); cam.updateMatrixWorld();
+  // Caméra : un plan par moment, avec des mouvements de grue entre les deux
+  const cl = document.body.classList, petit = cam.aspect < .95, V = vueC;
+  const [R, H, L, A] = cl.contains('nom') ? [D * 1.0, 2.4, 5, Math.sin(t * .17) * .3]
+    : cl.contains('mot') ? [D * .85, 9.5, 4, .34 + Math.sin(t * .2) * .08]
+    : age < 3.4 ? [D * .86, 2.6, petit ? 4.6 : 6, -.5 + age * .1]
+    : nuit ? [D * 1.18, 4.4, petit ? 6.6 : 8.6, Math.sin(t * .12) * .09]
+    : [D, 6.8, petit ? 3.4 : 5.4, Math.sin(t * .15) * .16];
+  const kc = calm ? 1 : 1 - Math.exp(-dt * 1.25); V.R = lerp(V.R, R, kc); V.H = lerp(V.H, H, kc); V.L = lerp(V.L, L, kc); V.A = lerp(V.A, calm ? 0 : A, kc);
+  const tr = calm ? 0 : (secousse + eclat * .12) * .35;
+  cam.position.set(Math.sin(V.A) * V.R + cx * 2.4 + Math.sin(t * 53) * tr, V.H - cyy * .9 + Math.sin(t * 61) * tr, Math.cos(V.A) * V.R); cam.lookAt(0, V.L, 0); cam.updateMatrixWorld();
 
   // passe 1 : monde retourné = reflet ; passe 2 : image finale
-  eau.visible = false; monde.scale.y = -1; U.flip.value = -1; U.S.value = S / 2;
-  gl.setRenderTarget(rt); gl.render(scene, cam); gl.setRenderTarget(null);
-  eau.visible = true; monde.scale.y = 1; U.flip.value = 1; U.S.value = S; monde.updateMatrixWorld();
-  gl.render(scene, cam);
+  eau.visible = false; monde.scale.y = -1; U.flip.value = -1; U.S.value = S / 2; gl.shadowMap.needsUpdate = true;
+  gl.setRenderTarget(rt); gl.render(scene, cam);
+  eau.visible = true; monde.scale.y = 1; U.flip.value = 1; gl.shadowMap.needsUpdate = true;
+  if (halo) { U.S.value = S / 4; UE.R.value.set(flou[0].width, flou[0].height); gl.setRenderTarget(flou[0]); gl.render(scene, cam) }
+  gl.setRenderTarget(null); U.S.value = S; gl.getDrawingBufferSize(UE.R.value); gl.render(scene, cam);
+  if (halo) lueur();
   requestAnimationFrame(image);
 }
 document.fonts?.load('80px Shrikhand').catch(() => {});
