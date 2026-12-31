@@ -54,8 +54,12 @@ input::placeholder{color:#fbf1e4bf}
 .intro.mot #lettre{display:grid}
 #papier{position:relative;margin:auto;width:min(620px,100%);padding:clamp(28px,6vw,60px) clamp(24px,5.5vw,56px);color:#2b2236;border-radius:2px;box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0006,0 26px 60px #000b;
 background:linear-gradient(#0000 33.1%,#6b4a2a24 33.3%,#fff6 33.5%,#0000 34.6%,#0000 66.3%,#6b4a2a24 66.5%,#fff6 66.7%,#0000 67.8%),radial-gradient(120% 90% at 30% 10%,#fff7 0,#0000 60%),radial-gradient(closest-side,#0000 70%,#9a6b3a2b),var(--papier),#f4e8d3;
-animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
-#lettre.vite #papier{animation-delay:0s}
+visibility:hidden}
+#lettre.ouverte #papier{visibility:visible;animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 1.25s both}
+#lettre.ouverte.vite #papier{animation-delay:0s}
+#lettre:not(.ouverte){overflow:hidden}
+#ouvrir{position:fixed;left:50%;top:calc(50% + min(114px,26vw) + 30px);translate:-50%;height:56px;padding:0 30px;font-size:21px;white-space:nowrap;background:linear-gradient(#f3d9b1,#d9ae78);color:#3a1420;border-color:#fff0d6;animation:fondu 1s 1.2s both}
+.ouverte #ouvrir{display:none}
 @keyframes papier{from{opacity:0;scale:.5 .34;translate:0 -30px}35%{opacity:1}}
 #cher:focus{outline:0}
 #papier h2{margin:0 0 14px;font-size:clamp(46px,8vw,62px);line-height:1.1;color:#7c1230;overflow-wrap:anywhere}
@@ -63,15 +67,18 @@ animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
 #papier strong{font-weight:700;font-size:1.18em;color:#7c1230}
 #papier button{margin-top:8px;width:100%;height:56px;font-size:21px;background:linear-gradient(#94193c,#6c0f2a);color:#fff3e2;border-color:#5a0b22}
 #papier :focus-visible{outline-color:#7c1230}
-#env{position:fixed;left:50%;top:50%;width:min(340px,78vw);aspect-ratio:3/2;translate:-50% -50%;perspective:1100px;pointer-events:none;animation:envFin .6s ease-in 2.4s both}
+#env{position:fixed;left:50%;top:50%;width:min(340px,78vw);aspect-ratio:3/2;translate:-50% -50%;perspective:1100px;cursor:pointer}
+#lettre.ouverte #env{pointer-events:none;animation:envFin .6s ease-in 1.4s both}
 #lettre.vite #env{display:none}
 #boite{position:absolute;inset:0;transform-style:preserve-3d;animation:envVol 1.3s cubic-bezier(.2,.75,.25,1) both}
 #boite>*{position:absolute;inset:0}
 #dos{background:var(--papier),linear-gradient(#cdb48d,#b99c72);border-radius:4px;box-shadow:0 34px 60px #000c}
-#feuille{inset:8px 14px!important;background:var(--papier),#f4e8d3;border-radius:2px;box-shadow:0 1px 5px #0005;transform:translateZ(1px);animation:feuille .9s cubic-bezier(.3,.7,.3,1) 1.6s both}
+#feuille{inset:8px 14px!important;background:var(--papier),#f4e8d3;border-radius:2px;box-shadow:0 1px 5px #0005;transform:translateZ(1px)}
+.ouverte #feuille{animation:feuille .9s cubic-bezier(.3,.7,.3,1) .6s both}
 #devant{transform:translateZ(3px)}
 #devant svg,#rabat svg{display:block;width:100%;height:100%;overflow:visible}
-#rabat{transform-origin:50% 0;transform:translateZ(5px);animation:rabat .9s cubic-bezier(.5,0,.3,1) 1s both}
+#rabat{transform-origin:50% 0;transform:translateZ(5px)}
+.ouverte #rabat{animation:rabat .9s cubic-bezier(.5,0,.3,1) both}
 @keyframes envVol{from{opacity:0;transform:translateY(-70vh) rotateX(55deg) rotateZ(-18deg) rotateY(35deg)}}
 @keyframes rabat{to{transform:translateZ(0) rotateX(180deg)}}
 @keyframes feuille{to{transform:translateZ(1px) translateY(-62%)}}
@@ -89,9 +96,12 @@ animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
 #pile figure{grid-area:1/1;margin:0;padding:12px 12px 14px;background:var(--papier),#f8f1e4;border-radius:2px;box-shadow:0 1px 2px #0008,0 18px 44px #000a;transition:transform .75s cubic-bezier(.2,.75,.25,1),opacity .5s}
 #pile figure.tenue{transition:none}
 #pile img{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);pointer-events:none}
+#pile video{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);background:#000}
+#pile.film{touch-action:auto;cursor:default}
+#suite2{background:linear-gradient(#f3d9b1,#d9ae78);color:#3a1420;border-color:#fff0d6}
 #pile figcaption{margin-top:10px;max-width:min(76vw,560px);width:0;min-width:100%;text-align:center;color:#2b2236;font:500 22px/1.25 "Dancing Script","Segoe Print",cursive}
 #compte{min-width:5ch;align-self:center;text-align:center}
-@media(max-width:480px){#recap{order:-2;width:100%}.recap.nuit #go{width:auto;order:0}footer p{font-size:20px;max-width:30ch}#go{order:-1;width:100%}}
+@media(max-width:480px){#suite2{order:-1;width:100%}#recap{order:-2;width:100%}.recap.nuit #go{width:auto;order:0}footer p{font-size:20px;max-width:30ch}#go{order:-1;width:100%}}
 </style>
 </head>
 <body class="intro nom">
@@ -109,6 +119,7 @@ animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
     <div id="devant"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#e2cda8"/><stop offset="1" stop-color="#d3bb92"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#f0e0c2"/><stop offset="1" stop-color="#dcc69f"/></linearGradient><filter id="om" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="1.5" stdDeviation="2.2" flood-color="#3a2410" flood-opacity=".5"/></filter></defs><path d="M0 0 150 112 300 0V196a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4Z" fill="url(#g1)"/><path d="M2 199 138 94q12-9 24 0L298 199Z" fill="url(#g2)" filter="url(#om)"/></svg></div>
     <div id="rabat"><svg viewBox="0 0 300 200"><defs><linearGradient id="g3" x2="0" y2="1"><stop stop-color="#e6d2ae"/><stop offset="1" stop-color="#f3e5ca"/></linearGradient><radialGradient id="ci" cx=".36" cy=".28" r=".85"><stop stop-color="#d2405c"/><stop offset=".35" stop-color="#9c1735"/><stop offset="1" stop-color="#4d0618"/></radialGradient></defs><path d="M2 0H298L162 118q-12 10-24 0Z" fill="url(#g3)" filter="url(#om)"/><g filter="url(#om)"><path d="M150 84c9-2 15 3 21 8 7 5 6 13 5 20 0 9-6 14-13 19-7 4-15 5-22 2-9-2-14-9-17-16-3-9 0-16 5-22 6-7 13-10 21-11Z" fill="url(#ci)"/></g><circle cx="150" cy="109" r="17" fill="#8a1230" stroke="#4d0618" stroke-width="1.4"/><path d="M134 104a17 17 0 0 1 24-10" fill="none" stroke="#f08a9b" stroke-opacity=".55" stroke-width="1.5"/><path d="M150 120c-15-10-11-20-5-20 3 0 5 3 5 4 0-1 2-4 5-4 6 0 10 10-5 20Z" fill="#a51c3d" stroke="#5a0a1f" stroke-width="1.1"/></svg></div>
   </div></div>
+  <button id="ouvrir">Appuyer pour ouvrir</button>
   <div id="papier">
     <h2 id="cher" tabindex="-1"></h2>
     <div id="texte"></div>
@@ -133,9 +144,10 @@ animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
   </form>
   <div id="pile" hidden></div>
   <div class="bar">
-    <button id="avant" aria-label="Photo précédente" hidden>←</button>
+    <button id="avant" aria-label="Précédent" hidden>←</button>
     <span id="compte" aria-live="polite" hidden></span>
-    <button id="apres" aria-label="Photo suivante" hidden>→</button>
+    <button id="apres" aria-label="Suivant" hidden>→</button>
+    <button id="suite2" hidden>Voir la suite</button>
     <button id="ferme">Revenir au gâteau</button>
   </div>
 </section>
@@ -184,7 +196,7 @@ let surSuite = () => {};
   if (!calm) addEventListener('pointermove', e => { const d = document.body.style; d.setProperty('--ry', (e.clientX / innerWidth - .5) * 14 + 'deg'); d.setProperty('--rx', (.5 - e.clientY / innerHeight) * 9 + 'deg') }); }
 
 /* ---------- Prénom ---------- */
-let nom = PRENOM;
+let nom = PRENOM, ouverte = false; // ouverte : l'enveloppe a été ouverte
 const montreNom = () => $('qui').textContent = nom;
 montreNom();
 $('prenom').oninput = e => { nom = e.target.value.trim(); montreNom() };
@@ -205,14 +217,15 @@ function lettre() {
     return p;
   }));
   document.body.classList.remove('nom'); document.body.classList.add('intro', 'mot');
-  $('lettre').scrollTop = 0; $('cher').focus({ preventScroll: true });
+  $('lettre').scrollTop = 0; (ouverte ? $('cher') : $('ouvrir')).focus({ preventScroll: true, focusVisible: false });
 }
+$('ouvrir').onclick = $('env').onclick = () => { if (ouverte) return; ouverte = true; audio(); $('lettre').classList.add('ouverte'); $('cher').focus({ preventScroll: true }) };
 $('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('go').focus({ preventScroll: true }); surSuite() };
 $('relire').onclick = () => { $('lettre').classList.add('vite'); lettre() };
 
 /* ---------- Récap : photos chiffrées (AES-256), lisibles seulement avec le code ---------- */
-let coffre, photos = [], ici = 0;
-const chercheCoffre = () => coffre ??= fetch('souvenirs.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(() => { coffre = null; throw new Error('reseau') });
+let coffre, clef, photos = [], figP = [], figV = [], nbV = 0, film = false, videos, ici = 0;
+const chercheCoffre = () => coffre ??= fetch('souvenirs.bin?v=2').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(() => { coffre = null; throw new Error('reseau') });
 let minuteur;
 function cacheRecap() { clearTimeout(minuteur); $('recap').hidden = true; document.body.classList.remove('recap') }
 function montreRecap() { $('recap').hidden = false; document.body.classList.add('recap'); chercheCoffre().catch(() => {}) }
@@ -220,10 +233,24 @@ async function ouvre(code) {
   const b = await chercheCoffre(), E = crypto.subtle;
   const m = await E.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
   const k = await E.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  const d = await E.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)), l = new DataView(d).getUint32(0);
+  const d = await E.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)); clef = k; const l = new DataView(d).getUint32(0);
   let o = 4 + l;
-  return JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, l))).map(({ n, t }) => { const u = URL.createObjectURL(new Blob([d.slice(o, o + n)], { type: 'image/jpeg' })); o += n; return { u, t } });
+  const m2 = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, l))); nbV = m2.videos;
+  return m2.photos.map(({ n, t }) => { const u = URL.createObjectURL(new Blob([d.slice(o, o + n)], { type: 'image/jpeg' })); o += n; return { u, t } });
 }
+// Vidéos : chargées pendant qu'elle regarde les photos, même clé
+const chargeVideos = () => videos ??= Promise.all(Array.from({ length: nbV }, async (_, i) => {
+  const r = await fetch(`suite${i + 1}.bin?v=2`); if (!r.ok) throw 0; const b = await r.arrayBuffer();
+  const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, clef, b.slice(28));
+  const f = document.createElement('figure'), v = document.createElement('video'); v.src = URL.createObjectURL(new Blob([d], { type: 'video/mp4' }));
+  v.controls = v.playsInline = true; v.preload = 'auto'; v.setAttribute('aria-label', `Vidéo ${i + 1}`); f.append(v); return f;
+})).then(l => figV = l).catch(() => { videos = null; throw 0 });
+function montre(l, f) { film = f; photos = l; $('pile').classList.toggle('film', f); $('pile').replaceChildren(...l); va(0); if (master) master.gain.value = f || !sonOn ? 0 : .5 } // musique coupée pendant les vidéos
+$('suite2').onclick = async () => {
+  const b = $('suite2');
+  if (!figV.length) { b.disabled = true; b.textContent = 'Je prépare la suite…'; try { await chargeVideos() } catch { b.textContent = 'Connexion faible, réessayer'; b.disabled = false; return } b.disabled = false; b.textContent = 'Voir la suite' }
+  if (!$('album').hidden) montre(figV, true);
+};
 const normal = c => (c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]+/g) || []).join('');
 $('cle').onsubmit = async e => {
   e.preventDefault(); const c = normal($('code').value), b = $('cle').querySelector('button');
@@ -231,10 +258,10 @@ $('cle').onsubmit = async e => {
   b.disabled = true; $('etat').textContent = 'J’ouvre…';
   try {
     const l = await ouvre(c);
-    $('pile').replaceChildren(...l.map(({ u, t }, i) => {
+    figP = l.map(({ u, t }, i) => {
       const f = document.createElement('figure'), im = new Image(); im.src = u; im.alt = t || `Photo ${i + 1}`; im.draggable = false; f.append(im);
-      if (t) { const q = document.createElement('figcaption'); q.textContent = t; f.append(q) } return f }));
-    photos = [...$('pile').children]; $('cle').hidden = true; for (const i of ['pile', 'avant', 'compte', 'apres']) $(i).hidden = false; va(0); $('apres').focus({ preventScroll: true });
+      if (t) { const q = document.createElement('figcaption'); q.textContent = t; f.append(q) } return f });
+    $('cle').hidden = true; for (const i of ['pile', 'avant', 'compte', 'apres']) $(i).hidden = false; montre(figP, false); $('apres').focus({ preventScroll: true, focusVisible: false }); if (nbV) chargeVideos().catch(() => {});
   } catch (x) { $('etat').textContent = x.message === 'reseau' ? 'Les photos ne se chargent pas. Vérifie ta connexion et réessaie.' : 'Ce n’est pas ça. Indice : ton année de naissance, puis la mienne.' }
   b.disabled = false;
 };
@@ -246,14 +273,16 @@ function va(i) {
     f.style.opacity = k > 2 ? 0 : 1; f.style.visibility = Math.abs(k) > 3 ? 'hidden' : 'visible'; f.ariaHidden = String(k !== 0);
   });
   $('compte').textContent = `${ici + 1} / ${photos.length}`; $('avant').disabled = !ici; $('apres').disabled = ici === photos.length - 1;
+  $('suite2').hidden = film || !nbV || ici < photos.length - 1;
+  if (film) photos.forEach((f, j) => { const v = f.firstChild; if (j === ici) v.play().catch(() => {}); else v.pause() }); // si le téléphone refuse, elle appuie sur lecture
 }
 $('avant').onclick = () => va(ici - 1); $('apres').onclick = () => va(ici + 1);
 { let x0 = null, dx = 0; const p = $('pile');
-  p.onpointerdown = e => { x0 = e.clientX; dx = 0; p.setPointerCapture(e.pointerId); photos[ici].classList.add('tenue') };
+  p.onpointerdown = e => { if (film) return; x0 = e.clientX; dx = 0; p.setPointerCapture(e.pointerId); photos[ici].classList.add('tenue') };
   p.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; photos[ici].style.transform = `translate(${dx}px,${Math.abs(dx) * -.04}px) rotate(${dx * .035}deg)` };
   p.onpointerup = p.onpointercancel = e => { if (x0 === null) return; x0 = null; photos[ici].classList.remove('tenue'); va(e.type === 'pointercancel' ? ici : ici + (dx > 50 ? -1 : dx < -50 || Math.abs(dx) < 6 ? 1 : 0)) }; }
 $('recap').onclick = () => { $('album').hidden = false; document.body.classList.add('album'); if (!photos.length) { const h = normal(decodeURIComponent(location.hash)); if (h) { $('code').value = h; $('cle').requestSubmit() } else $('code').focus() } };
-$('ferme').onclick = () => { $('album').hidden = true; document.body.classList.remove('album'); $('recap').focus({ preventScroll: true }) };
+$('ferme').onclick = () => { if (film) { figV.forEach(f => f.firstChild.pause()); montre(figP, false) } $('album').hidden = true; document.body.classList.remove('album'); $('recap').focus({ preventScroll: true }) };
 addEventListener('keydown', e => { if ($('album').hidden) return; if (e.key === 'Escape') $('ferme').click(); if (photos.length && e.key === 'ArrowRight') va(ici + 1); if (photos.length && e.key === 'ArrowLeft') va(ici - 1) });
 
 /* ---------- Son ---------- */
