@@ -172,6 +172,7 @@ const $ = id => document.getElementById(id), T = window.THREE;
 // Réglage « réduire les animations » (souvent activé par l'économie de batterie) : on retire seulement les flashs et les secousses, tout le reste s'anime.
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const leger = matchMedia('(pointer:coarse)').matches || innerWidth < 700; // téléphone : même scène, matières et ombres allégées
+const fin = (n, l) => leger ? l : n; // finesse des formes : ordinateur, téléphone
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
 const C = h => new T.Color(h).convertSRGBToLinear();
@@ -426,13 +427,13 @@ const anneau = (n, r, y, s, ph = 0) => Array.from({ length: n }, (_, i) => { con
 
 // Plateau festonné posé sur l'eau
 gateau.add(lathe([[0, .1], [5.2, .05], [6.1, .45], [6.25, .7], [6.1, .78], [5.3, .6], [0, .6]], creme));
-semis(new T.SphereGeometry(.26, 16, 12), or, anneau(44, 6.18, .68, 1));
+semis(new T.SphereGeometry(.26, fin(16, 10), fin(12, 8)), or, anneau(44, 6.18, .68, 1));
 
 const ETAGES = [[4.3, 2.5, .6, '#ef6f86', '#fff1dc', 9], [3.05, 2.1, 3.1, '#fff1dc', '#d92c55', 7], [1.9, 1.8, 5.2, '#2fa39a', '#fff1dc', 5]];
 ETAGES.forEach(([r, h, y, corps, glace, k], et) => {
   hote = tiers[et];
   const b = lathe([[0, 0], [r, 0], [r, h - .2], [r - .1, h], [0, h]], mat(corps, .72, { bumpMap: grain, bumpScale: .035 })); b.position.y = y; hote.add(b);
-  const g = new T.PlaneGeometry(1, 1, 220, 22), p = g.attributes.position;
+  const g = new T.PlaneGeometry(1, 1, fin(220, 120), fin(22, 14)), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const a = (p.getX(i) + .5) * TAU - Math.PI / 2, s = .5 - p.getY(i);
     const coul = .34 + h * .36 * (.5 + .5 * Math.sin(a * k * 2 + Math.sin(a * 3))) ** 2 * (.65 + .35 * Math.sin(a * 5 + 1));
@@ -445,27 +446,27 @@ ETAGES.forEach(([r, h, y, corps, glace, k], et) => {
   { const q = g.index.array; for (let i = 0; i < q.length; i += 3) { const w = q[i]; q[i] = q[i + 1]; q[i + 1] = w } } // faces vers l'extérieur
   g.computeVertexNormals();
   hote.add(new T.Mesh(g, mat(glace, .28, { side: T.DoubleSide, clearcoat: .8, clearcoatRoughness: .18 })));
-  semis(new T.SphereGeometry(.15, 14, 10), glace === '#d92c55' ? mat('#d92c55', .4) : creme, anneau(Math.round(r * 19), r + .06, y + .13, 1));
+  semis(new T.SphereGeometry(.15, fin(14, 8), fin(10, 6)), glace === '#d92c55' ? mat('#d92c55', .4) : creme, anneau(Math.round(r * 19), r + .06, y + .13, 1));
 });
 // Surface courbe quelconque (pétales, feuilles, chantilly)
 const petaleGeo = (P, K, I, nu, nv, f) => { const o = P.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const [p, k] = f(i / nu * 2 - 1, j / nv); P.push(...p); K.push(...k) }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = o + j * (nu + 1) + i; I.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1) } };
 const geo = (P, K, I) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); return g };
 // Rosettes de chantilly et cerises
-const rosette = (() => { const P = [], K = [], I = [], nu = leger ? 28 : 44, nv = leger ? 9 : 14;
+const rosette = (() => { const P = [], K = [], I = [], nu = leger ? 21 : 44, nv = leger ? 8 : 14;
   petaleGeo(P, K, I, nu, nv, (u, v) => { const a = -u * Math.PI, et = .5 + .5 * Math.sin(v * 3.1 * TAU * .8), r = .35 * (1 - v ** 1.7) * (.88 + .16 * et) * (1 + .15 * Math.cos(7 * a + v * 7.5) * (1 - v * .4)) + .004; return [[Math.cos(a) * r, .56 * v - .02, Math.sin(a) * r], [1, 1, 1]] });
   return geo(P, K, I) })();
 const cerise = mat('#b80d30', .12, { clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1 }), queue = mat('#5d6b2a', .6);
 const tige = new T.CylinderGeometry(.014, .02, .34, 6); tige.translate(0, .32, 0); tige.rotateZ(.25);
 [[26, 3.95, 3.18, 1, 13, 3.75], [18, 2.7, 5.28, .95, 9, 5.8], [12, 1.62, 7.08, .8, 0, 0]].forEach(([n, R, y, e, nc, yc], i) => {
   hote = tiers[i]; semis(rosette, creme, anneau(n, R, y, e));
-  if (nc) { semis(new T.SphereGeometry(.2, 24, 18), cerise, anneau(nc, R, yc, 1)); semis(tige, queue, anneau(nc, R, yc, 1)) }
+  if (nc) { semis(new T.SphereGeometry(.2, fin(24, 14), fin(18, 10)), cerise, anneau(nc, R, yc, 1)); semis(tige, queue, anneau(nc, R, yc, 1)) }
 });
 // Vermicelles en sucre sur l'étage du milieu, perles d'or sur celui du haut
 { const n = 230, g = new T.CylinderGeometry(.028, .028, .17, 7), im = new T.InstancedMesh(g, mat('#ffffff', .35, { clearcoat: .6 }), n), o = new T.Object3D();
   for (let i = 0; i < n; i++) { const a = rnd(TAU), y = 3.25 + rnd() ** 1.5 * 1.3; o.position.set(Math.cos(a) * 3.07, y, Math.sin(a) * 3.07); o.rotation.set(0, -a, 0); o.rotateX(rnd(TAU)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, C(['#d92c55', '#ffc53d', '#2fa39a', '#ff8a5c', '#7fc6ff'][i % 5])) }
   im.frustumCulled = false; tiers[1].add(im);
-  hote = tiers[2]; semis(new T.SphereGeometry(.07, 12, 10), or, [...anneau(22, 1.93, 5.62, 1), ...anneau(22, 1.93, 5.86, 1, .5)]); hote = gateau; }
+  hote = tiers[2]; semis(new T.SphereGeometry(.07, fin(12, 7), fin(10, 5)), or, [...anneau(22, 1.93, 5.62, 1), ...anneau(22, 1.93, 5.86, 1, .5)]); hote = gateau; }
 
 // Bougies : 8 en bas, 6 au milieu, 4 en haut et 1 grande au centre = 19
 const spots = [...anneau(8, 3.45, 3.18, 1, .5), ...anneau(6, 2.24, 5.28, 1, .5), ...anneau(4, 1.0, 7.08, 1, .5), [0, 7.08, 0, 1.25]];
@@ -506,7 +507,7 @@ gateau.add(flammes);
 const roseGeo = (() => { const P = [], K = [], I = [], NP = leger ? 18 : 27;
   for (let i = 0; i < NP; i++) {
     const q = i / (NP - 1), th = i * 2.4, R = .05 + .43 * q ** 1.15, H = .60 - .10 * q, W = 1.75 - .72 * q, ev = Math.max(0, q - .42) * .34, ph = i * 1.9;
-    petaleGeo(P, K, I, leger ? 5 : 8, leger ? 5 : 7, (u, v) => {
+    petaleGeo(P, K, I, leger ? 4 : 8, leger ? 4 : 7, (u, v) => {
       const l = Math.sin(Math.PI * Math.min(1, .16 + v * .80)) ** .55, an = th + u * W * l;
       const r = R * (.22 + .78 * Math.sin(v * 1.75)) + u * .035 + ev * v ** 4 * (1 - .3 * u * u) + Math.sin(u * 5 + ph) * .016 * v, y = H * v * (1 - .1 * u * u) - ev * .55 * v ** 6 + .02 * Math.sin(u * 4 + ph) * v;
       const k = (.20 + .8 * v ** 1.3) * (.55 + .45 * q) * (1 + .12 * Math.sin(u * 9 + ph)); return [[Math.cos(an) * r, y, Math.sin(an) * r], [k, k * .82, k * .84]];
@@ -566,7 +567,7 @@ monde.add(points({ position: [lp, 3], a: [la, 1], b: [lb, 1] },
   gl_FragColor=vec4((c*b+vec3(1.,.5,.22)*g)*va*(.9+.1*sin(t*5.+vb*50.)),1.);}`));
 
 /* Feux d'artifice : tout le vol est calculé dans le shader */
-const NF = 18000, F = { position: [new Float32Array(NF * 3), 3], v: [new Float32Array(NF * 3), 3], c: [new Float32Array(NF * 3), 3], d: [new Float32Array(NF * 4).fill(-99), 4] };
+const NF = leger ? 9000 : 18000, F = { position: [new Float32Array(NF * 3), 3], v: [new Float32Array(NF * 3), 3], c: [new Float32Array(NF * 3), 3], d: [new Float32Array(NF * 4).fill(-99), 4] };
 let fi = 0;
 const feux = points(F, `uniform float t,S;attribute vec3 v,c;attribute vec4 d;varying vec3 vc;
   void main(){float e=t-d.x,l=e/d.y;if(l<0.||l>1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
@@ -577,11 +578,12 @@ const feux = points(F, `uniform float t,S;attribute vec3 v,c;attribute vec4 d;va
 monde.add(feux);
 const RGB = ['#ff5a78', '#ffcf7a', '#ffe9c8', '#ffb35c', '#ff9aa8', '#ffdf9e'].map(h => { const c = new T.Color(h); return [c.r, c.g, c.b] });
 function etincelle(x, y, z, vx, vy, vz, c, t0, vie, taille, g) {
-  const i = fi; fi = (fi + 1) % NF; neuves++;
+  const i = fi; fi = (fi + 1) % NF; neuves++; finFeux = Math.max(finFeux, t0 + vie);
   F.position[0].set([x, y, z], i * 3); F.v[0].set([vx, vy, vz], i * 3); F.c[0].set(c, i * 3); F.d[0].set([t0, vie, taille, g], i * 4);
 }
-let neuves = 0; const envoie = () => {};
+let neuves = 0, finFeux = 0; const envoie = () => {};
 function televerse() {
+  feux.visible = U.t.value < finFeux; const e = U.t.value - UT.t0.value; mots.visible = e >= 0 && e <= UT.D.value;
   if (!neuves) return; const d = fi - neuves;
   for (const k in F) { const a = feux.geometry.attributes[k]; a.updateRange.offset = d < 0 ? 0 : d * a.itemSize; a.updateRange.count = d < 0 ? -1 : neuves * a.itemSize; a.needsUpdate = true }
   neuves = 0;
@@ -823,10 +825,10 @@ $('scene').onpointermove = e => {
   sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1; if (e.buttons || e.pointerType !== 'mouse') passe(e, false) };
 
 /* ---------- Boucle ---------- */
-let D = 27, S = 1, lent = .016, palier = 0, dernier = 0, t0image = 0; const paliers = leger ? [1.6, 1.15, .85, .65] : [2, 1.4, 1, .75]; let qualite = paliers[0];
+let D = 27, S = 1, lent = .016, palier = 0, dernier = 0, t0image = 0, nim = 0, lis = .016, avantL = 0, bloque = 0, refletNeuf = true; const paliers = leger ? [1.6, 1.15, .85, .65] : [2, 1.4, 1, .75]; let qualite = paliers[0];
 let vuW = 0, vuH = 0;
 function taille() {
-  const w = innerWidth, h = innerHeight; if (!w || !h) return; vuW = w; vuH = h;
+  const w = innerWidth, h = innerHeight; if (!w || !h) return; vuW = w; vuH = h; refletNeuf = true;
   gl.setPixelRatio(Math.min(devicePixelRatio, qualite)); gl.setSize(w, h, false);
   cam.aspect = w / h; lune.bas = w < h ? [-.125, .165] : [-.40, .21]; lune.haut = w < h ? [-.1, .45] : [-.62, .40]; cam.updateProjectionMatrix();
   const b = gl.getDrawingBufferSize(new T.Vector2()); UE.R.value.copy(b); rt.setSize(b.x >> 1, b.y >> 1); flou.forEach(f => f.setSize(b.x >> 2, b.y >> 2));
@@ -835,11 +837,23 @@ function taille() {
 addEventListener('resize', taille); addEventListener('pointermove', e => { if (document.body.classList.contains('intro')) { sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1 } });
 taille();
 let av = performance.now(), cx = 0, cyy = 0; const vueC = { R: D * 1.05, A: -.05, H: 3.2, L: 5 };
+const TEINTES = [C('#b9c0e6'), C('#8fa3dc'), C('#6b4438'), C('#3a2a30'), C('#ffd9b0'), C('#ffd2ac')];
 function image(now) {
   if (innerWidth !== vuW || innerHeight !== vuH) taille(); // certains téléphones annoncent une taille nulle à l'ouverture
-  const brut = (now - av) / 1000, dt = Math.min(.2, brut); av = now;
-  // Téléphone modeste : on allège l'image plutôt que de saccader
-  if (brut < .45 && t0image++ > 20) { lent = lerp(lent, brut, 1 - Math.exp(-brut * 1.3)); if (lent > .037 && palier < 3 && now - dernier > 1200) { dernier = now; palier++; qualite = paliers[palier]; halo = false; lent = .02; taille() } } const t = U.t.value += dt;
+  // Derrière la lettre et l'album, le décor avance moins souvent : le défilement et les photos restent fluides
+  nim++; const saut = document.body.classList.contains('album') ? 3 : leger && document.body.classList.contains('mot') ? 2 : 1;
+  if (nim % saut) return requestAnimationFrame(image);
+  const brut = (now - av) / 1000; av = now; lis = lerp(lis, Math.min(.2, brut), .3); const dt = lis; // pas de temps lissé : pas d'à-coups
+  // Qualité ajustée pour viser 60 images/s ; si baisser ne sert à rien (économie de batterie), on revient en arrière
+  if (saut === 1 && brut < .45 && t0image++ > 20) {
+    lent = lerp(lent, brut, 1 - Math.exp(-brut * 1.6));
+    if (lent > .022 && now - dernier > 1300 && now > bloque) {
+      if (avantL && lent < .037 && lent > avantL * .93 && palier) { palier--; avantL = 0; bloque = now + 25000; qualite = paliers[palier]; taille() }
+      else if (palier < 3) { avantL = lent; palier++; qualite = paliers[palier]; halo = false; taille() }
+      dernier = now;
+    }
+  }
+  const t = U.t.value += dt;
   for (let i = plus.length - 1; i >= 0; i--) if (plus[i][0] <= t) plus.splice(i, 1)[0][1]();
   const cible = nuit ? 1 : (1 - allumees / N) * .45, k = 1 - Math.exp(-dt * 1.3), n = U.n.value = lerp(U.n.value, cible, k);
   U.mo.value.set(lerp(lune.bas[0], lune.haut[0], n), lerp(lune.bas[1], lune.haut[1], n));
@@ -852,7 +866,7 @@ function image(now) {
   eclat *= Math.exp(-dt * 3.2); flash.intensity = calm ? 0 : eclat * 2.4;
   hemi.intensity = lerp(.40, .26, n); face.intensity = lerp(1.0, .62, n); dos.intensity = lerp(1.1, 1.0, n);
   const ei = lerp(1, .32, n); for (const m of mats) m.envMapIntensity = (m.userData.e ??= m.envMapIntensity) * ei;
-  hemi.color.copy(C('#b9c0e6')).lerp(C('#8fa3dc'), n); hemi.groundColor.copy(C('#6b4438')).lerp(C('#3a2a30'), n); face.color.copy(C('#ffd9b0')).lerp(C('#ffd2ac'), n);
+  hemi.color.copy(TEINTES[0]).lerp(TEINTES[1], n); hemi.groundColor.copy(TEINTES[2]).lerp(TEINTES[3], n); face.color.copy(TEINTES[4]).lerp(TEINTES[5], n);
   for (const c of collines) c.m.material.color.copy(c.j).lerp(c.n, n);
 
   tangage *= Math.exp(-dt * 1.6); secousse *= Math.exp(-dt * 5);
@@ -872,8 +886,8 @@ function image(now) {
 
   // passe 1 : monde retourné = reflet ; passe 2 : image finale
   eau.visible = false; monde.scale.y = -1; U.flip.value = -1; U.S.value = S / 2; gl.shadowMap.needsUpdate = !leger;
-  if (palier < 3 || t0image % 2) { gl.setRenderTarget(rt); gl.render(scene, cam) }
-  eau.visible = true; monde.scale.y = 1; U.flip.value = 1; gl.shadowMap.needsUpdate = palier < 2 || t0image % 3 === 0;
+  if (refletNeuf || !(leger || palier > 1) || nim % 2) { refletNeuf = false; gl.setRenderTarget(rt); gl.render(scene, cam) }
+  eau.visible = true; monde.scale.y = 1; U.flip.value = 1; gl.shadowMap.needsUpdate = age > 0 && (leger || palier > 1 ? nim % (age > 7 ? 4 : 2) === 0 : true);
   if (halo) { U.S.value = S / 4; UE.R.value.set(flou[0].width, flou[0].height); gl.setRenderTarget(flou[0]); gl.render(scene, cam) }
   gl.setRenderTarget(null); U.S.value = S; gl.getDrawingBufferSize(UE.R.value); gl.render(scene, cam);
   if (halo) lueur();
