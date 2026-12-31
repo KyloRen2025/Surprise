@@ -75,7 +75,22 @@ animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
 @keyframes rabat{to{transform:translateZ(0) rotateX(180deg)}}
 @keyframes feuille{to{transform:translateZ(1px) translateY(-62%)}}
 @keyframes envFin{to{opacity:0;translate:-50% 20%;visibility:hidden}}
-@media(max-width:480px){footer p{font-size:20px;max-width:30ch}#go{order:-1;width:100%}}
+#album{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;gap:14px;padding:18px 16px clamp(16px,3.5vh,36px);background:#050817b8;animation:fondu .8s both;overflow:hidden}
+#album[hidden],#album [hidden]{display:none}
+.album header,.album footer{opacity:0!important;visibility:hidden}
+#cle{align-self:center;display:grid;justify-items:center;gap:16px;width:100%;text-align:center}
+#cle label{font:400 clamp(50px,8vw,80px)/1.1 "Great Vibes","Snell Roundhand",cursive}
+#cle p{margin:0;max-width:32ch;font-size:22px;font-style:italic}
+#cle input,#cle button{width:min(360px,100%);height:56px;font-size:21px}
+#cle button,#recap{background:linear-gradient(#f3d9b1,#d9ae78);color:#3a1420;border-color:#fff0d6}
+.recap.nuit #go{background:#0d1226b3;color:#fbf1e4;border-color:#f1d3a873}
+#pile{align-self:stretch;width:100%;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#pile figure{grid-area:1/1;margin:0;padding:12px 12px 14px;background:var(--papier),#f8f1e4;border-radius:2px;box-shadow:0 1px 2px #0008,0 18px 44px #000a;transition:transform .75s cubic-bezier(.2,.75,.25,1),opacity .5s}
+#pile figure.tenue{transition:none}
+#pile img{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);pointer-events:none}
+#pile figcaption{margin-top:10px;max-width:min(76vw,560px);width:0;min-width:100%;text-align:center;color:#2b2236;font:500 22px/1.25 "Dancing Script","Segoe Print",cursive}
+#compte{min-width:5ch;align-self:center;text-align:center}
+@media(max-width:480px){#recap{order:-2;width:100%}.recap.nuit #go{width:auto;order:0}footer p{font-size:20px;max-width:30ch}#go{order:-1;width:100%}}
 </style>
 </head>
 <body class="intro nom">
@@ -102,11 +117,27 @@ animation:papier 1.2s cubic-bezier(.2,.8,.25,1) 2.25s both}
 <footer>
   <p id="info" aria-live="polite">Fais un vœu, puis passe le doigt sur les flammes pour les souffler.</p>
   <div class="bar">
+    <button id="recap" hidden>Voir le récap</button>
     <button id="go">Souffler les bougies</button>
     <button id="son" aria-pressed="true">Couper le son</button>
     <button id="relire">Relire la lettre</button>
   </div>
 </footer>
+<section id="album" aria-label="Le récap" hidden>
+  <form id="cle">
+    <label for="code">Le récap</label>
+    <p id="etat" aria-live="polite">Indice : ton année de naissance, puis la mienne.</p>
+    <input id="code" inputmode="numeric" placeholder="Code secret" aria-describedby="etat" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button>Ouvrir</button>
+  </form>
+  <div id="pile" hidden></div>
+  <div class="bar">
+    <button id="avant" aria-label="Photo précédente" hidden>←</button>
+    <span id="compte" aria-live="polite" hidden></span>
+    <button id="apres" aria-label="Photo suivante" hidden>→</button>
+    <button id="ferme">Revenir au gâteau</button>
+  </div>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -177,6 +208,50 @@ function lettre() {
 $('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('go').focus({ preventScroll: true }); surSuite() };
 $('relire').onclick = () => { $('lettre').classList.add('vite'); lettre() };
 
+/* ---------- Récap : photos chiffrées (AES-256), lisibles seulement avec le code ---------- */
+let coffre, photos = [], ici = 0;
+const chercheCoffre = () => coffre ??= fetch('souvenirs.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(() => { coffre = null; throw new Error('reseau') });
+function montreRecap() { $('recap').hidden = false; document.body.classList.add('recap'); chercheCoffre().catch(() => {}) }
+async function ouvre(code) {
+  const b = await chercheCoffre(), E = crypto.subtle;
+  const m = await E.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const k = await E.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const d = await E.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)), l = new DataView(d).getUint32(0);
+  let o = 4 + l;
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, l))).map(({ n, t }) => { const u = URL.createObjectURL(new Blob([d.slice(o, o + n)], { type: 'image/jpeg' })); o += n; return { u, t } });
+}
+const normal = c => (c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]+/g) || []).join('');
+$('cle').onsubmit = async e => {
+  e.preventDefault(); const c = normal($('code').value), b = $('cle').querySelector('button');
+  if (!c) { $('etat').textContent = 'Écris le code pour ouvrir le récap.'; return $('code').focus() }
+  b.disabled = true; $('etat').textContent = 'J’ouvre…';
+  try {
+    const l = await ouvre(c);
+    $('pile').replaceChildren(...l.map(({ u, t }, i) => {
+      const f = document.createElement('figure'), im = new Image(); im.src = u; im.alt = t || `Photo ${i + 1}`; im.draggable = false; f.append(im);
+      if (t) { const q = document.createElement('figcaption'); q.textContent = t; f.append(q) } return f }));
+    photos = [...$('pile').children]; $('cle').hidden = true; for (const i of ['pile', 'avant', 'compte', 'apres']) $(i).hidden = false; va(0); $('apres').focus({ preventScroll: true });
+  } catch (x) { $('etat').textContent = x.message === 'reseau' ? 'Les photos ne se chargent pas. Vérifie ta connexion et réessaie.' : 'Ce n’est pas ça. Indice : ton année de naissance, puis la mienne.' }
+  b.disabled = false;
+};
+function va(i) {
+  ici = Math.max(0, Math.min(photos.length - 1, i));
+  photos.forEach((f, j) => {
+    const k = j - ici, a = Math.sin(j * 12.9) * 5; f.style.zIndex = photos.length - j;
+    f.style.transform = k < 0 ? `translate(-130vw,-6vh) rotate(${a - 22}deg)` : k ? `translate(${Math.sin(j * 7) * 9}px,${Math.cos(j * 5) * 7}px) rotate(${a}deg) scale(.97)` : `rotate(${a * .25}deg)`;
+    f.style.opacity = k > 2 ? 0 : 1; f.style.visibility = Math.abs(k) > 3 ? 'hidden' : 'visible'; f.ariaHidden = String(k !== 0);
+  });
+  $('compte').textContent = `${ici + 1} / ${photos.length}`; $('avant').disabled = !ici; $('apres').disabled = ici === photos.length - 1;
+}
+$('avant').onclick = () => va(ici - 1); $('apres').onclick = () => va(ici + 1);
+{ let x0 = null, dx = 0; const p = $('pile');
+  p.onpointerdown = e => { x0 = e.clientX; dx = 0; p.setPointerCapture(e.pointerId); photos[ici].classList.add('tenue') };
+  p.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; photos[ici].style.transform = `translate(${dx}px,${Math.abs(dx) * -.04}px) rotate(${dx * .035}deg)` };
+  p.onpointerup = p.onpointercancel = e => { if (x0 === null) return; x0 = null; photos[ici].classList.remove('tenue'); va(e.type === 'pointercancel' ? ici : ici + (dx > 50 ? -1 : dx < -50 || Math.abs(dx) < 6 ? 1 : 0)) }; }
+$('recap').onclick = () => { $('album').hidden = false; document.body.classList.add('album'); if (!photos.length) { const h = normal(decodeURIComponent(location.hash)); if (h) { $('code').value = h; $('cle').requestSubmit() } else $('code').focus() } };
+$('ferme').onclick = () => { $('album').hidden = true; document.body.classList.remove('album'); $('recap').focus({ preventScroll: true }) };
+addEventListener('keydown', e => { if ($('album').hidden) return; if (e.key === 'Escape') $('ferme').click(); if (photos.length && e.key === 'ArrowRight') va(ici + 1); if (photos.length && e.key === 'ArrowLeft') va(ici - 1) });
+
 /* ---------- Son ---------- */
 let ac, master, salle, sonOn = true, prochaine = 0;
 function audio() {
@@ -235,7 +310,7 @@ let gl;
 try { gl = new T.WebGLRenderer({ canvas: $('scene'), antialias: true }) } catch {}
 if (!gl) {
   $('info').textContent = "Ce navigateur n'affiche pas la 3D, mais le cœur y est : très belle journée à toi !";
-  $('go').hidden = $('son').hidden = true;
+  $('go').hidden = $('son').hidden = true; montreRecap();
 } else {
 gl.outputEncoding = T.sRGBEncoding; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1;
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
@@ -711,6 +786,7 @@ function tombeNuit() {
     const liste = ['Joyeux', 'anniversaire', nom || 'à toi'], s = liste[tour++ % 3], d = 5.2;
     ecris(s, d); info(tour % 6 < 4 ? `${nom}, que tous tes vœux se réalisent !` : 'Touche le ciel pour lancer un feu d’artifice.');
     if (tour % 3 === 0) { petales(leger ? 40 : 80, 14, 24); [-1, 1].forEach(k => dans(.9, si(() => fusee(k * lim(), 15, -12, 2)))) }
+    if (tour === 3) dans(d - 1, si(montreRecap)); // après « Joyeux », « anniversaire » et son prénom
     dans(d - .3, si(boucle));
   };
   dans(4.2, si(boucle));
