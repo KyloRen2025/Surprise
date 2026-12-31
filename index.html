@@ -195,6 +195,8 @@ Je veux que tu saches que tu n'es pas simplement une personne que j'aime avoir d
 
 Si je pouvais te faire un cadeau à la hauteur de ce que tu représentes pour moi, je t'offrirais la possibilité de te voir à travers mes yeux, ne serait-ce qu'un instant. Tu comprendrais alors pourquoi tu es aussi spéciale à mes yeux.
 
+Je ne suis peut-être pas en Guinée et je suis loin de toi, mais j'ai ma surprise à moi, à ma manière.
+
 **Joyeux anniversaire, ma précieuse.** ❤️
 
 Continue de briller, de sourire et d'être cette personne merveilleuse que j'ai la chance de connaître. Et n'oublie jamais qu'il existe quelqu'un qui te souhaite sincèrement le meilleur, aujourd'hui, demain et pour tous les jours à venir.
@@ -241,9 +243,9 @@ function lettre() {
   document.body.classList.remove('nom'); document.body.classList.add('intro', 'mot');
   $('lettre').scrollTop = 0; (ouverte ? $('cher') : $('ouvrir')).focus({ preventScroll: true, focusVisible: false });
 }
-$('ouvrir').onclick = $('env').onclick = () => { if (ouverte) return; ouverte = true; audio(); $('lettre').classList.add('ouverte'); $('cher').focus({ preventScroll: true }) };
-$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('son').focus({ preventScroll: true, focusVisible: false }); chargeChanson(); if (document.body.classList.contains('chanson')) joue(); surSuite() };
-$('relire').onclick = () => { pauseChanson(); $('lettre').classList.add('vite'); lettre() };
+$('ouvrir').onclick = $('env').onclick = () => { if (ouverte) return; ouverte = true; audio(); boiteJoue(); $('lettre').classList.add('ouverte'); $('cher').focus({ preventScroll: true }) };
+$('suite').onclick = () => { audio(); boiteStop(); document.body.classList.remove('intro', 'mot'); $('son').focus({ preventScroll: true, focusVisible: false }); chargeChanson(); if (document.body.classList.contains('chanson')) joue(); surSuite() };
+$('relire').onclick = () => { pauseChanson(); audio(); boiteJoue(); $('lettre').classList.add('vite'); lettre() };
 
 /* ---------- Récap : photos chiffrées (AES-256), lisibles seulement avec le code ---------- */
 let coffre, clef, photos = [], figP = [], figV = [], nbV = 0, film = false, videos, ici = 0;
@@ -333,6 +335,26 @@ function souffle(d, f, v, type = 'lowpass') {
   s.buffer = bruit; q.type = type; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t, d / 4);
   s.connect(q); q.connect(g); g.connect(master); s.start(t, Math.random() * .3, d);
 }
+// Boîte à musique : seulement pendant que la lettre est ouverte. [note, durée en temps, basse]
+const AIR = [[67,.75],[67,.25],[69,1,48],[67,1],[72,1],[71,2,43],[67,.75],[67,.25],[69,1,43],[67,1],[74,1],[72,2,48],
+  [67,.75],[67,.25],[79,1,48],[76,1],[72,1],[71,1,41],[69,1],[77,.75],[77,.25],[76,1,48],[72,1],[74,1,43],[72,3,48]];
+let boite, suiteAir;
+function note(m, t, d, v) {
+  for (const [k, g] of [[1, 1], [2, .35], [4.01, .16]]) {
+    const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = 440 * 2 ** ((m - 69) / 12) * k;
+    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v * g, t + .008); a.gain.exponentialRampToValueAtTime(.0004, t + d / Math.sqrt(k));
+    o.connect(a); a.connect(boite); o.start(t); o.stop(t + d + .05);
+  }
+}
+function boiteJoue() {
+  boiteStop(); if (!ac) return; boite = ac.createGain(); boite.connect(master);
+  const tour = () => { let t = ac.currentTime + .15; const t0 = t;
+    for (const [m, d, bas] of AIR) { note(m + 12, t, 2.6, .13); if (bas) [0, 7, 12, 16].forEach((k, i) => note(bas + k, t + i * .2, 3.2, .06)); t += d * .82 }
+    suiteAir = setTimeout(tour, (t - t0 + 2.5) * 1000) };
+  tour();
+}
+function boiteStop() { clearTimeout(suiteAir); if (!boite) return; const b = boite; boite = null; b.gain.setTargetAtTime(0, ac.currentTime, .15); setTimeout(() => b.disconnect(), 1000) }
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume() }); // silence quand la page n'est plus à l'écran
 $('son').onclick = () => {
   sonOn = !sonOn; audio(); if (ytPret) sonOn ? yt.unMute() : yt.mute(); if (master) master.gain.value = sonOn ? .5 : 0;
   $('son').textContent = sonOn ? 'Couper le son' : 'Remettre le son'; $('son').setAttribute('aria-pressed', sonOn);
