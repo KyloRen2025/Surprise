@@ -347,6 +347,9 @@ if (!gl) {
 } else {
 gl.outputEncoding = T.sRGBEncoding; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1;
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+// Couleurs plus vives pour le gâteau, les roses et les bougies : mêmes valeurs lues comme sur un écran à large palette (Display P3 → sRGB)
+T.ShaderChunk.tonemapping_fragment += `
+gl_FragColor.rgb = clamp(mat3(1.2249, -.0420, -.0197, -.2249, 1.0420, -.0786, 0., 0., 1.0983) * gl_FragColor.rgb, 0., 1.);`;
 const scene = new T.Scene(), monde = new T.Group(), cam = new T.PerspectiveCamera(40, 1, .5, 400);
 scene.add(monde);
 const U = { t: { value: 0 }, n: { value: 0 }, S: { value: 1 }, flip: { value: 1 }, mo: { value: new T.Vector2(-.1, .45) } };
