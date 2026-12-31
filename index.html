@@ -780,7 +780,8 @@ function eteins(i) {
 }
 function tombeNuit() {
   nuit = true; tour = 0; const id = ++partie, si = f => () => { if (id === partie && nuit) f() };
-  info(`Chut… lève les yeux, ${nom}.`); $('go').textContent = 'Rallumer les bougies'; document.body.classList.add('nuit'); montreRecap();
+  info(`Chut… lève les yeux, ${nom}.`); $('go').textContent = 'Rallumer les bougies'; document.body.classList.add('nuit');
+  chercheCoffre().catch(() => {}); setTimeout(montreRecap, 15000); // le bouton récap arrive 15 s après la dernière bougie
   dans(2.6, si(() => { petales(leger ? 110 : 200, 11, 27); musique(); fusee(0, 21, -8, 0) }));
   const boucle = () => {
     const liste = ['Joyeux', 'anniversaire', nom || 'à toi'], s = liste[tour++ % 3], d = 5.2;
