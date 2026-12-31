@@ -12,10 +12,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Dancing+Script:wght@500;700&family=Great+Vibes&display=swap">
 <style>
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 html{background:#11162c}
-body{--papier:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .14 0 0 0 .42 -.13'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");margin:0;overflow:hidden;color-scheme:dark;color:#fbf1e4;font:500 19px/1.45 "Cormorant Garamond",Georgia,serif;background:linear-gradient(#0b1026,#2b2c52 40%,#a9696a 60%,#14182f 61%,#070a18)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--papier:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .14 0 0 0 .42 -.13'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");margin:0;overflow:hidden;color-scheme:dark;color:#fbf1e4;font:500 19px/1.45 "Cormorant Garamond",Georgia,serif;background:linear-gradient(#0b1026,#2b2c52 40%,#a9696a 60%,#14182f 61%,#070a18)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 header,footer{position:fixed;left:0;right:0;padding:0 16px;text-align:center;pointer-events:none;transition:opacity 1.6s}
 header{top:clamp(18px,4.5vh,48px)}
@@ -38,7 +38,7 @@ button{cursor:pointer;background:#0d1226b3;color:#fbf1e4;border:1px solid #f1d3a
 button:hover{filter:brightness(1.08)}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.55;cursor:default}
-input{background:#0d1226b3;color:#fbf1e4;border:1px solid #f1d3a899;text-align:center}
+input{-webkit-user-select:text;user-select:text;background:#0d1226b3;color:#fbf1e4;border:1px solid #f1d3a899;text-align:center}
 input::placeholder{color:#fbf1e4bf}
 :focus-visible{outline:2px solid #fff0d6;outline-offset:3px}
 .nuit header{opacity:0}
@@ -842,11 +842,15 @@ $('go').onclick = () => {
   spots.forEach((s, i) => { const v = VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld), id = partie; dans((v.x + 4) * .13, () => { if (id === partie) eteins(i) }) });
 };
 const ecran = v => { v.project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
+let doigtX = 0, doigtY = 0;
 function passe(e, tap) {
-  const R = e.pointerType === 'touch' ? 26 : 20;
+  const R = e.pointerType === 'mouse' ? 24 : 34, ax = tap ? e.clientX : doigtX, ay = tap ? e.clientY : doigtY, bx = e.clientX - ax, by = e.clientY - ay, l2 = bx * bx + by * by || 1;
+  doigtX = e.clientX; doigtY = e.clientY;
+  // distance d'une flamme au trajet du doigt : un geste rapide n'en saute aucune
+  const pres = (x, y) => { const k = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / l2)); return Math.hypot(x - ax - bx * k, y - ay - by * k) < R };
   const rayon = new T.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(cam).sub(cam.position).normalize();
   if (rayon.y < -.03) { const l = -cam.position.y / rayon.y, x = cam.position.x + rayon.x * l, z = cam.position.z + rayon.z * l; if (l < 90 && Math.hypot(x, z) > 6.4 && (tap || Math.random() < .12)) { onde(x, z, tap ? 1 : .4); if (tap) { souffle(.3, 500, .25); if (nuit) return } } }
-  if (!nuit) { for (let i = 0; i < N; i++) if (!eteint[i]) { const [x, y] = ecran(VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld)); if (Math.hypot(x - e.clientX, y - e.clientY) < R) eteins(i) } }
+  if (!nuit) { for (let i = 0; i < N; i++) if (!eteint[i]) { const [x, y] = ecran(VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld)); if (pres(x, y)) eteins(i) } }
   else if (tap) {
     const v = new T.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(cam).sub(cam.position).normalize();
     const p = v.multiplyScalar((-12 - cam.position.z) / v.z).add(cam.position); fusee(p.x, Math.max(6, p.y), -12);
