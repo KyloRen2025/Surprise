@@ -355,8 +355,8 @@ const tige = new T.CylinderGeometry(.014, .02, .34, 6); tige.translate(0, .32, 0
   im.frustumCulled = false; tiers[1].add(im);
   hote = tiers[2]; semis(new T.SphereGeometry(.07, 12, 10), or, [...anneau(22, 1.93, 5.62, 1), ...anneau(22, 1.93, 5.86, 1, .5)]); hote = gateau; }
 
-// Bougies
-const spots = [...anneau(13, 3.45, 3.18, 1, .5), ...anneau(9, 2.24, 5.28, 1, .5), ...anneau(6, 1.0, 7.08, 1), [0, 7.08, 0, 1.25]];
+// Bougies : 8 en bas, 6 au milieu, 4 en haut et 1 grande au centre = 19
+const spots = [...anneau(8, 3.45, 3.18, 1, .5), ...anneau(6, 2.24, 5.28, 1, .5), ...anneau(4, 1.0, 7.08, 1, .5), [0, 7.08, 0, 1.25]];
 const ct = document.createElement('canvas'); ct.width = ct.height = 64;
 { const x = ct.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#ffffff'; x.fillStyle = '#e9a7b4';
   for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(64, i * 32 + 32); x.lineTo(64, i * 32 + 46); x.lineTo(0, i * 32 + 14); x.fill() } }
@@ -365,7 +365,7 @@ const cire = new T.CylinderGeometry(.085, .085, 1.05, 14); cire.translate(0, .52
 const meche = new T.CylinderGeometry(.018, .018, .16, 6); meche.translate(0, 1.11, 0);
 const coulure = new T.SphereGeometry(.1, 14, 10); coulure.scale(1, .55, 1); coulure.translate(0, 1.03, 0);
 const mCire = mat('#ffffff', .38, { map: raye, clearcoat: .4 }), mNoir = mat('#33201c'), mFond = mat('#fff4e2', .3, { clearcoat: .7 });
-[[0, 13], [13, 22], [22, 29]].forEach(([a, b], i) => { const l = spots.slice(a, b); hote = cires[i]; semis(cire, mCire, l, ['#ffffff', '#ffd25e', '#7fd6cc']); semis(coulure, mFond, l); semis(meche, mNoir, l) });
+[[0, 8], [8, 14], [14, 19]].forEach(([a, b], i) => { const l = spots.slice(a, b); hote = cires[i]; semis(cire, mCire, l, ['#ffffff', '#ffd25e', '#7fd6cc']); semis(coulure, mFond, l); semis(meche, mNoir, l) });
 hote = gateau;
 
 const vPoint = (corps) => `uniform float t,n,S;attribute float a,b;varying float va,vb;void main(){va=a;vb=b;vec3 p=position;float z=1.;${corps}vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=z*S/-m.z;}`;
@@ -585,7 +585,7 @@ function construit(t) {
     const e = a - .5 - i * .6, F = .55, y = ETAGES[i][2]; g.visible = e > 0; if (e <= 0) return;
     let chute = 0, q = 1; if (e < F) { chute = 24 * (1 - (e / F) ** 2); q = 1.08 } else { q = 1 - .22 * Math.exp(-4.2 * (e - F)) * Math.cos(14 * (e - F)); if (!touche[i]) { touche[i] = 1; impact(i) } }
     const l = 1 / Math.sqrt(q); g.scale.set(l, q, l); g.position.y = chute + y * (1 - q);
-    const s = ressort(a - 2.5 - i * .22), yb = spots[[0, 13, 22][i]][1]; cires[i].scale.y = s; cires[i].position.y = yb * (1 - s);
+    const s = ressort(a - 2.5 - i * .22), yb = spots[[0, 8, 14][i]][1]; cires[i].scale.y = s; cires[i].position.y = yb * (1 - s);
   });
   cadeaux.forEach(([g, s], i) => { const k = ressort(a - 2.7 - i * .15); g.visible = a > 2.7 + i * .15; g.scale.set(s, s * k, s); g.position.y = .6 });
   if (a > 4.9 && !pret) { pret = true; $('go').disabled = false; info('Fais un vœu, puis passe le doigt sur les flammes pour les souffler.') }
