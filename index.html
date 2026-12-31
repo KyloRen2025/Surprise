@@ -86,7 +86,7 @@ button:disabled{opacity:.6;cursor:default}
 <form id="accueil">
   <label for="prenom">Comment tu t’appelles ?</label>
   <p id="aide">J’ai quelque chose pour toi.</p>
-  <input id="prenom" maxlength="18" placeholder="Ton prénom" autocomplete="given-name" aria-describedby="aide">
+  <input id="prenom" maxlength="18" placeholder="Ton prénom" autocomplete="off" aria-describedby="aide">
   <button>Continuer</button>
 </form>
 <section id="lettre" aria-labelledby="cher">
@@ -152,17 +152,15 @@ let surSuite = () => {};
 
 /* ---------- Prénom ---------- */
 let nom = PRENOM;
-if (!nom) try { nom = localStorage.getItem('anniv-prenom-valide') || '' } catch {}
 const montreNom = () => $('qui').textContent = nom;
 montreNom();
 $('prenom').oninput = e => { nom = e.target.value.trim(); montreNom() };
 $('accueil').onsubmit = e => {
   e.preventDefault();
   if (!nom) { $('aide').textContent = 'Écris ton prénom pour continuer.'; return $('prenom').focus() }
-  try { localStorage.setItem('anniv-prenom-valide', nom) } catch {}
   audio(); $('accueil').remove(); lettre();
 };
-// Prénom déjà validé (ou fixé plus haut) : on ne le redemande plus.
+// Prénom fixé plus haut : on ne le demande pas. Sinon la page le demande à chaque ouverture.
 if (nom) { $('accueil').remove(); lettre() }
 function lettre() {
   $('cher').textContent = `${nom},`;
