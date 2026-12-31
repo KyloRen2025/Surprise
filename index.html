@@ -105,6 +105,24 @@ body:not(.nuit) #go{display:none}
 #pile figcaption{margin-top:10px;max-width:min(76vw,560px);width:0;min-width:100%;text-align:center;color:#2b2236;font:500 22px/1.25 "Dancing Script","Segoe Print",cursive}
 #compte{min-width:5ch;align-self:center;text-align:center}
 @media(max-width:480px){#suite2{order:-1;width:100%}#recap{order:-2;width:100%}.recap.nuit #go{width:auto;order:0}footer p{font-size:20px;max-width:30ch}#go{order:-1;width:100%}}
+/* Chanson : lecteur YouTube visible, 200 × 200 au minimum (règle de YouTube) */
+#chanson{position:fixed;left:12px;bottom:12px;width:200px;height:200px;z-index:5;border-radius:14px;overflow:hidden;background:#0d1226;box-shadow:0 0 0 1px #f1d3a873,0 10px 34px #000a;opacity:0;visibility:hidden;transition:opacity 1.2s}
+#chanson iframe{display:block;width:100%;height:100%;border:0}
+.chanson:not(.mot):not(.film) #chanson{opacity:1;visibility:visible}
+@media(max-width:480px){h1{font-size:min(56px,13.8vw)}}
+@media(max-width:700px){
+.chanson:not(.nuit) #info{font-size:22px;line-height:1.15}
+.chanson footer{bottom:12px;padding:0 12px 0 222px}
+.chanson footer p{margin:0 0 12px -210px;max-width:none}
+.chanson footer .bar{height:200px;flex-flow:column;justify-content:center}
+.chanson:not(.film) .bar button{width:100%;height:auto;min-height:44px;padding:6px 8px;font-size:17px;order:0}
+.chanson footer .bar #recap{order:-2}.chanson footer .bar #go{order:-1}
+.chanson:not(.film) #album{padding-bottom:12px}
+.chanson:not(.film) #album .bar{justify-self:end;width:calc(100% - 206px);height:200px;align-content:center;gap:8px}
+.chanson:not(.film) #album .bar #avant,.chanson:not(.film) #album .bar #apres{width:calc(50% - 4px)}
+.chanson:not(.film) #compte{order:-1;width:100%}
+.chanson:not(.film) #pile img,.chanson:not(.film) #pile canvas{max-height:calc(100svh - 290px)}
+}
 </style>
 </head>
 <body class="intro nom">
@@ -138,6 +156,7 @@ body:not(.nuit) #go{display:none}
     <button id="relire">Relire la lettre</button>
   </div>
 </footer>
+<div id="chanson"><div id="yt"></div></div>
 <section id="album" aria-label="Le récap" hidden>
   <form id="cle">
     <label for="code">Le récap</label>
@@ -223,8 +242,8 @@ function lettre() {
   $('lettre').scrollTop = 0; (ouverte ? $('cher') : $('ouvrir')).focus({ preventScroll: true, focusVisible: false });
 }
 $('ouvrir').onclick = $('env').onclick = () => { if (ouverte) return; ouverte = true; audio(); $('lettre').classList.add('ouverte'); $('cher').focus({ preventScroll: true }) };
-$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('son').focus({ preventScroll: true, focusVisible: false }); surSuite() };
-$('relire').onclick = () => { $('lettre').classList.add('vite'); lettre() };
+$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('son').focus({ preventScroll: true, focusVisible: false }); chargeChanson(); if (document.body.classList.contains('chanson')) joue(); surSuite() };
+$('relire').onclick = () => { pauseChanson(); $('lettre').classList.add('vite'); lettre() };
 
 /* ---------- Récap : photos chiffrées (AES-256), lisibles seulement avec le code ---------- */
 let coffre, clef, photos = [], figP = [], figV = [], nbV = 0, film = false, videos, ici = 0;
@@ -248,7 +267,7 @@ const chargeVideos = () => videos ??= Promise.all(Array.from({ length: nbV }, as
   const f = document.createElement('figure'), v = document.createElement('video'); v.src = URL.createObjectURL(new Blob([d], { type: 'video/mp4' }));
   v.controls = v.playsInline = true; v.preload = 'metadata'; v.setAttribute('aria-label', `Vidéo ${i + 1}`); f.append(v); return f;
 })).then(l => figV = l).catch(() => { videos = null; throw 0 });
-function montre(l, f) { film = f; photos = l; $('pile').classList.toggle('film', f); $('pile').replaceChildren(...l); va(0); if (master) master.gain.value = f || !sonOn ? 0 : .5 } // musique coupée pendant les vidéos
+function montre(l, f) { if (f) pauseChanson(); else if (film) joue(); document.body.classList.toggle('film', f); film = f; photos = l; $('pile').classList.toggle('film', f); $('pile').replaceChildren(...l); va(0); if (master) master.gain.value = f || !sonOn ? 0 : .5 } // musique coupée pendant les vidéos
 $('suite2').onclick = async () => {
   const b = $('suite2');
   if (!figV.length) { b.disabled = true; b.textContent = 'Je prépare la suite…'; try { await chargeVideos() } catch { b.textContent = 'Connexion faible, réessayer'; b.disabled = false; return } b.disabled = false; b.textContent = 'Voir la suite' }
@@ -337,6 +356,7 @@ const AIR = [[67,.75],[67,.25],[69,1,48],[67,1],[72,1],[71,2,43],[67,.75],[67,.2
 let voix = [];
 function musique() {
   if (!ac || ac.currentTime < prochaine) return;
+  if (chante) { prochaine = ac.currentTime + 1; return } // la chanson remplace la boîte à musique
   let t = ac.currentTime + .15; const b = .82; // tempo lent, comme une boîte à musique
   for (const [m, d, bas] of AIR) {
     note(midi(m + 12), t, 2.6, .13);
@@ -346,9 +366,27 @@ function musique() {
   prochaine = t + 2.5;
 }
 $('son').onclick = () => {
-  sonOn = !sonOn; audio(); if (master) master.gain.value = sonOn ? .5 : 0;
+  sonOn = !sonOn; audio(); if (ytPret) sonOn ? yt.unMute() : yt.mute(); if (master) master.gain.value = sonOn ? .5 : 0;
   $('son').textContent = sonOn ? 'Couper le son' : 'Remettre le son'; $('son').setAttribute('aria-pressed', sonOn);
 };
+
+/* ---------- Chanson (lecteur officiel YouTube) ---------- */
+// Vidéo, puis passages joués en boucle : [début, fin] en secondes
+const CHANSON = 'dNEnzdcnWzE', PASSAGES = [[16, 64]];
+let yt, ytPret = false, chante = false, veut = false, coupee = false, passage = 0;
+function chargeChanson() {
+  if (yt !== undefined) return; yt = null;
+  window.onYouTubeIframeAPIReady = () => { yt = new YT.Player('yt', { host: 'https://www.youtube-nocookie.com', videoId: CHANSON, width: 200, height: 200,
+    playerVars: { start: PASSAGES[0][0], playsinline: 1, rel: 0 },
+    events: { onReady: () => { ytPret = true; if (!sonOn) yt.mute(); if (veut) joue() }, onError: () => { chante = veut = false; ytPret = false; document.body.classList.remove('chanson') },
+      onStateChange: e => { const j = e.data === 1; if (e.data === 2 && chante && veut) coupee = true; if (j) coupee = false; chante = j || e.data === 3; if (e.data === 0 && veut) suivant() } } }) };
+  const j = document.createElement('script'); j.src = 'https://www.youtube.com/iframe_api'; document.head.append(j);
+}
+function joue() { veut = true; if (!ytPret) return; document.body.classList.add('chanson'); if (!coupee) yt.playVideo() } // coupee : elle a mis pause elle-même
+function pauseChanson() { veut = false; if (ytPret) yt.pauseVideo() }
+function suivant() { passage = (passage + 1) % PASSAGES.length; yt.seekTo(PASSAGES[passage][0], true); yt.setVolume(100); yt.playVideo() }
+setInterval(() => { if (!ytPret || !chante || !veut) return; const r = PASSAGES[passage][1] - yt.getCurrentTime(); if (r <= 0) suivant(); else if (r < 2) yt.setVolume(Math.round(r * 50)) }, 200);
+addEventListener('pointerup', () => { if (veut && ytPret && !chante && !coupee) yt.playVideo() }); // si le téléphone a refusé le départ automatique
 
 /* ---------- Scène ---------- */
 let gl;
@@ -796,7 +834,7 @@ function construit(t) {
     const s = Math.max(.001, doux((a - 3.3 - i * .25) / .8)), yb = spots[[0, 8, 14][i]][1]; cires[i].scale.y = s; cires[i].position.y = yb * (1 - s);
   });
   cadeaux.forEach(([g, s], i) => { const k = doux((a - 3.2 - i * .2) / .9); g.visible = k > .002; g.scale.setScalar(Math.max(.001, s * k)); g.position.y = .6 + (1 - k) * 1.6; g.rotation.y = -(1 - k) * 2 });
-  if (a > 5.8 && !pret) { pret = true; document.body.classList.add('deja'); setTimeout(() => document.body.classList.add('fini'), 2500); $('go').disabled = false; info('Fais un vœu, puis glisse ta main sur les bougies pour les éteindre.') }
+  if (a > 5.8 && !pret) { pret = true; joue(); document.body.classList.add('deja'); setTimeout(() => document.body.classList.add('fini'), 2500); $('go').disabled = false; info('Fais un vœu, puis glisse ta main sur les bougies pour les éteindre.') }
   return a;
 }
 
@@ -901,7 +939,7 @@ function image(now) {
   const t = U.t.value += dt;
   for (let i = plus.length - 1; i >= 0; i--) if (plus[i][0] <= t) plus.splice(i, 1)[0][1]();
   const n = U.n.value; // nuit bleue du début à la fin ; seule la lune monte quand les bougies sont soufflées
-  monte = lerp(monte, nuit ? 1 : 0, 1 - Math.exp(-dt * 1.3)); baisse = lerp(baisse, innerWidth < innerHeight && document.body.classList.contains('recap') ? .075 : 0, 1 - Math.exp(-dt * 1.25)); U.mo.value.set(lerp(lune.bas[0], lune.haut[0], monte), lerp(lune.bas[1], lune.haut[1] - baisse, monte));
+  monte = lerp(monte, nuit ? 1 : 0, 1 - Math.exp(-dt * 1.3)); baisse = lerp(baisse, innerWidth < innerHeight && /recap|chanson/.test(document.body.className) ? .075 : 0, 1 - Math.exp(-dt * 1.25)); U.mo.value.set(lerp(lune.bas[0], lune.haut[0], monte), lerp(lune.bas[1] - baisse * .4, lune.haut[1] - baisse, monte));
   const age = construit(t); UE.ga.value = lerp(UE.ga.value, age > 0 ? 1 : 0, .03); prepare(); televerse();
   if (nuit && sonOn && t > 3 && ac && prochaine && ac.currentTime > prochaine) musique();
 
@@ -923,8 +961,8 @@ function image(now) {
   const [R, H, L, A] = cl.contains('nom') ? [D * 1.0, 3.6, 5, Math.sin(t * .13) * .08]
     : cl.contains('mot') ? [D * .85, 9.5, 4, .34 + Math.sin(t * .2) * .08]
     : age < 5 ? [D * .97, 4.2, petit ? 3.6 : 5.4, -.15 + age * .03]
-    : nuit ? [D * 1.18, 4.4, petit ? (cl.contains('recap') ? 4.4 : 6.6) : 8.6, Math.sin(t * .12) * .09]
-    : [D, 6.8, petit ? 3.4 : 5.4, Math.sin(t * .13) * .09];
+    : nuit ? [D * 1.18, 4.4, petit ? (cl.contains('chanson') ? 3.4 : cl.contains('recap') ? 4.4 : 6.6) : 8.6, Math.sin(t * .12) * .09]
+    : [D, 6.8, petit ? (cl.contains('chanson') ? 1.2 : 3.4) : 5.4, Math.sin(t * .13) * .09];
   const kc = 1 - Math.exp(-dt * 1.25); V.R = lerp(V.R, R, kc); V.H = lerp(V.H, H, kc); V.L = lerp(V.L, L, kc); V.A = lerp(V.A, A, kc);
   const tr = calm ? 0 : (secousse + eclat * .12) * .35;
   cam.position.set(Math.sin(V.A) * V.R + cx * 2.4 + Math.sin(t * 53) * tr, V.H - cyy * .9 + Math.sin(t * 61) * tr, Math.cos(V.A) * V.R); cam.lookAt(0, V.L, 0); cam.updateMatrixWorld();
