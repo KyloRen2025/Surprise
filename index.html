@@ -99,10 +99,10 @@ body:not(.nuit) #go{display:none}
 #pile figure{grid-area:1/1;margin:0;padding:12px 12px 14px;background:var(--papier),#f8f1e4;border-radius:2px;box-shadow:0 1px 2px #0008,0 18px 44px #000a;transition:transform .45s cubic-bezier(.2,.75,.25,1),opacity .3s;will-change:transform}
 #pile figure.tenue{transition:none}
 #pile img,#pile canvas{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);pointer-events:none}
-#pile video{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);background:#000}
+#pile video{display:block;margin:auto;max-width:min(76vw,560px);max-height:calc(100svh - 335px);background:#000}
 #pile.film{touch-action:auto;cursor:default}
 #suite2{background:linear-gradient(#f3d9b1,#d9ae78);color:#3a1420;border-color:#fff0d6}
-#pile figcaption{margin-top:10px;max-width:min(76vw,560px);width:0;min-width:100%;text-align:center;color:#2b2236;font:500 22px/1.25 "Dancing Script","Segoe Print",cursive}
+#pile figcaption{text-wrap:balance;margin-top:10px;max-width:min(76vw,560px);width:0;min-width:100%;text-align:center;color:#2b2236;font:500 22px/1.25 "Dancing Script","Segoe Print",cursive}
 #compte{min-width:5ch;align-self:center;text-align:center}
 @media(max-width:480px){#suite2{order:-1;width:100%}#recap{order:-2;width:100%}.recap.nuit #go{width:auto;order:0}footer p{font-size:20px;max-width:30ch}#go{order:-1;width:100%}}
 /* Chanson : lecteur YouTube visible, 200 × 200 au minimum (règle de YouTube) */
@@ -248,8 +248,8 @@ $('suite').onclick = () => { audio(); boiteStop(); document.body.classList.remov
 $('relire').onclick = () => { pauseChanson(); audio(); boiteJoue(); $('lettre').classList.add('vite'); lettre() };
 
 /* ---------- Récap : photos chiffrées (AES-256), lisibles seulement avec le code ---------- */
-let coffre, clef, photos = [], figP = [], figV = [], nbV = 0, film = false, videos, ici = 0;
-const chercheCoffre = () => coffre ??= fetch('souvenirs.bin?v=3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(() => { coffre = null; throw new Error('reseau') });
+let coffre, clef, photos = [], figP = [], figV = [], nbV = 0, textesV = [], film = false, videos, ici = 0;
+const chercheCoffre = () => coffre ??= fetch('souvenirs.bin?v=4').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(() => { coffre = null; throw new Error('reseau') });
 let minuteur;
 function cacheRecap() { clearTimeout(minuteur); $('recap').hidden = true; document.body.classList.remove('recap') }
 function montreRecap() { $('recap').hidden = false; document.body.classList.add('recap'); chercheCoffre().catch(() => {}) }
@@ -259,15 +259,16 @@ async function ouvre(code) {
   const k = await E.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   const d = await E.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)); clef = k; const l = new DataView(d).getUint32(0);
   let o = 4 + l;
-  const m2 = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, l))); nbV = m2.videos;
+  const m2 = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, l))); nbV = m2.videos; textesV = m2.textes || [];
   return m2.photos.map(({ n, t }) => { const u = URL.createObjectURL(new Blob([d.slice(o, o + n)], { type: 'image/jpeg' })); o += n; return { u, t } });
 }
 // Vidéos : chargées pendant qu'elle regarde les photos, même clé
 const chargeVideos = () => videos ??= Promise.all(Array.from({ length: nbV }, async (_, i) => {
-  const r = await fetch(`suite${i + 1}.bin?v=3`); if (!r.ok) throw 0; const b = await r.arrayBuffer();
+  const r = await fetch(`suite${i + 1}.bin?v=4`); if (!r.ok) throw 0; const b = await r.arrayBuffer();
   const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, clef, b.slice(28));
   const f = document.createElement('figure'), v = document.createElement('video'); v.src = URL.createObjectURL(new Blob([d], { type: 'video/mp4' }));
-  v.controls = v.playsInline = true; v.preload = 'metadata'; v.setAttribute('aria-label', `Vidéo ${i + 1}`); f.append(v); return f;
+  v.controls = v.playsInline = true; v.preload = 'metadata'; v.setAttribute('aria-label', `Vidéo ${i + 1}`); f.append(v);
+  if (textesV[i]) { const q = document.createElement('figcaption'); q.textContent = textesV[i].replace(/ ([!?:;])/g, '\u00a0$1'); f.append(q) } return f;
 })).then(l => figV = l).catch(() => { videos = null; throw 0 });
 function montre(l, f) { if (f) pauseChanson(); else if (film) joue(); document.body.classList.toggle('film', f); film = f; photos = l; $('pile').classList.toggle('film', f); $('pile').replaceChildren(...l); va(0); if (master) master.gain.value = f || !sonOn ? 0 : .5 } // musique coupée pendant les vidéos
 $('suite2').onclick = async () => {
