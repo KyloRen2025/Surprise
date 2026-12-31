@@ -352,7 +352,7 @@ T.ShaderChunk.tonemapping_fragment += `
 gl_FragColor.rgb = clamp(mat3(1.2249, -.0420, -.0197, -.2249, 1.0420, -.0786, 0., 0., 1.0983) * gl_FragColor.rgb, 0., 1.);`;
 const scene = new T.Scene(), monde = new T.Group(), cam = new T.PerspectiveCamera(40, 1, .5, 400);
 scene.add(monde);
-const U = { t: { value: 0 }, n: { value: 0 }, S: { value: 1 }, flip: { value: 1 }, mo: { value: new T.Vector2(-.1, .45) } };
+const U = { t: { value: 0 }, n: { value: 1 }, S: { value: 1 }, flip: { value: 1 }, mo: { value: new T.Vector2(-.1, .45) } };
 const lune = { bas: [-.13, .15], haut: [-.1, .45] }; // position de la lune : au-dessus du lac, puis haut dans le ciel
 
 /* Environnement que reflètent glaçage, cerises, or et roses */
@@ -861,7 +861,7 @@ $('scene').onpointermove = e => {
   sx = e.clientX / innerWidth * 2 - 1; sy = e.clientY / innerHeight * 2 - 1; if (e.buttons || e.pointerType !== 'mouse') passe(e, false) };
 
 /* ---------- Boucle ---------- */
-let D = 27, S = 1, lent = .016, palier = 0, dernier = 0, t0image = 0, nim = 0, lis = .016, avantL = 0, bloque = 0, refletNeuf = true; const paliers = leger ? [1.6, 1.15, .85, .65] : [2, 1.4, 1, .75]; let qualite = paliers[0];
+let D = 27, S = 1, lent = .016, palier = 0, dernier = 0, t0image = 0, nim = 0, lis = .016, avantL = 0, bloque = 0, monte = 0, baisse = 0, essais = 0, refletNeuf = true; const paliers = leger ? [1.6, 1.3, 1.05, .85] : [2, 1.4, 1, .75]; let qualite = paliers[0];
 let vuW = 0, vuH = 0;
 function taille() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return; vuW = w; vuH = h; refletNeuf = true;
@@ -887,12 +887,12 @@ function image(now) {
       if (avantL && lent < .037 && lent > avantL * .93 && palier) { palier--; avantL = 0; bloque = now + 25000; qualite = paliers[palier]; taille() }
       else if (palier < 3) { avantL = lent; palier++; qualite = paliers[palier]; halo = false; taille() }
       dernier = now;
-    }
+    } else if (palier && essais < 3 && lent < .0178 && now - dernier > 6000) { essais++; palier--; avantL = 0; qualite = paliers[palier]; taille(); dernier = now } // tout va bien : on redevient net
   }
   const t = U.t.value += dt;
   for (let i = plus.length - 1; i >= 0; i--) if (plus[i][0] <= t) plus.splice(i, 1)[0][1]();
-  const cible = nuit ? 1 : (1 - allumees / N) * .45, k = 1 - Math.exp(-dt * 1.3), n = U.n.value = lerp(U.n.value, cible, k);
-  U.mo.value.set(lerp(lune.bas[0], lune.haut[0], n), lerp(lune.bas[1], lune.haut[1], n));
+  const n = U.n.value; // nuit bleue du début à la fin ; seule la lune monte quand les bougies sont soufflées
+  monte = lerp(monte, nuit ? 1 : 0, 1 - Math.exp(-dt * 1.3)); baisse = lerp(baisse, innerWidth < innerHeight && document.body.classList.contains('recap') ? .075 : 0, 1 - Math.exp(-dt * 1.25)); U.mo.value.set(lerp(lune.bas[0], lune.haut[0], monte), lerp(lune.bas[1], lune.haut[1] - baisse, monte));
   const age = construit(t); UE.ga.value = lerp(UE.ga.value, age > 0 ? 1 : 0, .03); prepare(); televerse();
   if (nuit && sonOn && t > 3 && ac && prochaine && ac.currentTime > prochaine) musique();
 
@@ -914,7 +914,7 @@ function image(now) {
   const [R, H, L, A] = cl.contains('nom') ? [D * 1.0, 3.6, 5, Math.sin(t * .13) * .08]
     : cl.contains('mot') ? [D * .85, 9.5, 4, .34 + Math.sin(t * .2) * .08]
     : age < 5 ? [D * .97, 4.2, petit ? 3.6 : 5.4, -.15 + age * .03]
-    : nuit ? [D * 1.18, 4.4, petit ? 6.6 : 8.6, Math.sin(t * .12) * .09]
+    : nuit ? [D * 1.18, 4.4, petit ? (cl.contains('recap') ? 4.4 : 6.6) : 8.6, Math.sin(t * .12) * .09]
     : [D, 6.8, petit ? 3.4 : 5.4, Math.sin(t * .13) * .09];
   const kc = 1 - Math.exp(-dt * 1.25); V.R = lerp(V.R, R, kc); V.H = lerp(V.H, H, kc); V.L = lerp(V.L, L, kc); V.A = lerp(V.A, A, kc);
   const tr = calm ? 0 : (secousse + eclat * .12) * .35;
