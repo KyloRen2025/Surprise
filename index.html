@@ -16,7 +16,7 @@
 html,body{height:100%}
 html{background:#11162c}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--papier:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .14 0 0 0 .42 -.13'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");margin:0;overflow:hidden;color-scheme:dark;color:#fbf1e4;font:500 19px/1.45 "Cormorant Garamond",Georgia,serif;background:linear-gradient(#0b1026,#2b2c52 40%,#a9696a 60%,#14182f 61%,#070a18)}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 header,footer{position:fixed;left:0;right:0;padding:0 16px;text-align:center;pointer-events:none;transition:opacity 1.6s}
 header{top:clamp(18px,4.5vh,48px)}
 h1,#qui,#accueil label,#papier h2{font-family:"Great Vibes","Snell Roundhand",cursive;font-weight:400}
@@ -91,11 +91,14 @@ visibility:hidden}
 #cle p{margin:0;max-width:32ch;font-size:22px;font-style:italic}
 #cle input,#cle button{width:min(360px,100%);height:56px;font-size:21px}
 #cle button,#recap{background:linear-gradient(#f3d9b1,#d9ae78);color:#3a1420;border-color:#fff0d6}
+body:not(.nuit) #go{display:none}
+.deja:not(.nuit) #info{font-size:25px;font-style:italic;animation:appel 2.4s ease-in-out infinite}
+@keyframes appel{50%{opacity:.82}}
 .recap.nuit #go{background:#0d1226b3;color:#fbf1e4;border-color:#f1d3a873}
 #pile{align-self:stretch;width:100%;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#pile figure{grid-area:1/1;margin:0;padding:12px 12px 14px;background:var(--papier),#f8f1e4;border-radius:2px;box-shadow:0 1px 2px #0008,0 18px 44px #000a;transition:transform .75s cubic-bezier(.2,.75,.25,1),opacity .5s}
+#pile figure{grid-area:1/1;margin:0;padding:12px 12px 14px;background:var(--papier),#f8f1e4;border-radius:2px;box-shadow:0 1px 2px #0008,0 18px 44px #000a;transition:transform .45s cubic-bezier(.2,.75,.25,1),opacity .3s;will-change:transform}
 #pile figure.tenue{transition:none}
-#pile img{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);pointer-events:none}
+#pile img,#pile canvas{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);pointer-events:none}
 #pile video{display:block;max-width:min(76vw,560px);max-height:calc(100svh - 230px);background:#000}
 #pile.film{touch-action:auto;cursor:default}
 #suite2{background:linear-gradient(#f3d9b1,#d9ae78);color:#3a1420;border-color:#fff0d6}
@@ -127,10 +130,10 @@ visibility:hidden}
   </div>
 </section>
 <footer>
-  <p id="info" aria-live="polite">Fais un vœu, puis passe le doigt sur les flammes pour les souffler.</p>
+  <p id="info" aria-live="polite">Fais un vœu, puis glisse ta main sur les bougies pour les éteindre.</p>
   <div class="bar">
     <button id="recap" hidden>Voir le récap</button>
-    <button id="go">Souffler les bougies</button>
+    <button id="go">Rallumer les bougies</button>
     <button id="son" aria-pressed="true">Couper le son</button>
     <button id="relire">Relire la lettre</button>
   </div>
@@ -220,12 +223,12 @@ function lettre() {
   $('lettre').scrollTop = 0; (ouverte ? $('cher') : $('ouvrir')).focus({ preventScroll: true, focusVisible: false });
 }
 $('ouvrir').onclick = $('env').onclick = () => { if (ouverte) return; ouverte = true; audio(); $('lettre').classList.add('ouverte'); $('cher').focus({ preventScroll: true }) };
-$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('go').focus({ preventScroll: true }); surSuite() };
+$('suite').onclick = () => { audio(); document.body.classList.remove('intro', 'mot'); $('son').focus({ preventScroll: true, focusVisible: false }); surSuite() };
 $('relire').onclick = () => { $('lettre').classList.add('vite'); lettre() };
 
 /* ---------- Récap : photos chiffrées (AES-256), lisibles seulement avec le code ---------- */
 let coffre, clef, photos = [], figP = [], figV = [], nbV = 0, film = false, videos, ici = 0;
-const chercheCoffre = () => coffre ??= fetch('souvenirs.bin?v=2').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(() => { coffre = null; throw new Error('reseau') });
+const chercheCoffre = () => coffre ??= fetch('souvenirs.bin?v=3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(() => { coffre = null; throw new Error('reseau') });
 let minuteur;
 function cacheRecap() { clearTimeout(minuteur); $('recap').hidden = true; document.body.classList.remove('recap') }
 function montreRecap() { $('recap').hidden = false; document.body.classList.add('recap'); chercheCoffre().catch(() => {}) }
@@ -240,10 +243,10 @@ async function ouvre(code) {
 }
 // Vidéos : chargées pendant qu'elle regarde les photos, même clé
 const chargeVideos = () => videos ??= Promise.all(Array.from({ length: nbV }, async (_, i) => {
-  const r = await fetch(`suite${i + 1}.bin?v=2`); if (!r.ok) throw 0; const b = await r.arrayBuffer();
+  const r = await fetch(`suite${i + 1}.bin?v=3`); if (!r.ok) throw 0; const b = await r.arrayBuffer();
   const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, clef, b.slice(28));
   const f = document.createElement('figure'), v = document.createElement('video'); v.src = URL.createObjectURL(new Blob([d], { type: 'video/mp4' }));
-  v.controls = v.playsInline = true; v.preload = 'auto'; v.setAttribute('aria-label', `Vidéo ${i + 1}`); f.append(v); return f;
+  v.controls = v.playsInline = true; v.preload = 'metadata'; v.setAttribute('aria-label', `Vidéo ${i + 1}`); f.append(v); return f;
 })).then(l => figV = l).catch(() => { videos = null; throw 0 });
 function montre(l, f) { film = f; photos = l; $('pile').classList.toggle('film', f); $('pile').replaceChildren(...l); va(0); if (master) master.gain.value = f || !sonOn ? 0 : .5 } // musique coupée pendant les vidéos
 $('suite2').onclick = async () => {
@@ -251,6 +254,15 @@ $('suite2').onclick = async () => {
   if (!figV.length) { b.disabled = true; b.textContent = 'Je prépare la suite…'; try { await chargeVideos() } catch { b.textContent = 'Connexion faible, réessayer'; b.disabled = false; return } b.disabled = false; b.textContent = 'Voir la suite' }
   if (!$('album').hidden) montre(figV, true);
 };
+// Chaque photo est dessinée une fois pour toutes, à la taille de l'écran : plus rien à décoder quand on passe à la suivante
+async function dessine(u, nom) {
+  const im = new Image(); im.src = u; im.alt = nom; im.draggable = false;
+  try {
+    await im.decode(); const e = Math.min(1, Math.max(Math.min(innerWidth * .76, 560) / im.naturalWidth, (innerHeight - 230) / im.naturalHeight) * Math.min(devicePixelRatio, 2));
+    const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * e); c.height = Math.round(im.naturalHeight * e);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.setAttribute('role', 'img'); c.ariaLabel = nom; URL.revokeObjectURL(u); return c;
+  } catch { return im }
+}
 const normal = c => (c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]+/g) || []).join('');
 $('cle').onsubmit = async e => {
   e.preventDefault(); const c = normal($('code').value), b = $('cle').querySelector('button');
@@ -258,9 +270,9 @@ $('cle').onsubmit = async e => {
   b.disabled = true; $('etat').textContent = 'J’ouvre…';
   try {
     const l = await ouvre(c);
-    figP = l.map(({ u, t }, i) => {
-      const f = document.createElement('figure'), im = new Image(); im.src = u; im.alt = t || `Photo ${i + 1}`; im.draggable = false; f.append(im);
-      if (t) { const q = document.createElement('figcaption'); q.textContent = t; f.append(q) } return f });
+    figP = await Promise.all(l.map(async ({ u, t }, i) => {
+      const f = document.createElement('figure'), im = await dessine(u, t || `Photo ${i + 1}`); f.append(im);
+      if (t) { const q = document.createElement('figcaption'); q.textContent = t; f.append(q) } return f }));
     $('cle').hidden = true; for (const i of ['pile', 'avant', 'compte', 'apres']) $(i).hidden = false; montre(figP, false); $('apres').focus({ preventScroll: true, focusVisible: false }); if (nbV) chargeVideos().catch(() => {});
   } catch (x) { $('etat').textContent = x.message === 'reseau' ? 'Les photos ne se chargent pas. Vérifie ta connexion et réessaie.' : 'Ce n’est pas ça. Indice : ton année de naissance, puis la mienne.' }
   b.disabled = false;
@@ -270,7 +282,7 @@ function va(i) {
   photos.forEach((f, j) => {
     const k = j - ici, a = Math.sin(j * 12.9) * 5; f.style.zIndex = photos.length - j;
     f.style.transform = k < 0 ? `translate(-130vw,-6vh) rotate(${a - 22}deg)` : k ? `translate(${Math.sin(j * 7) * 9}px,${Math.cos(j * 5) * 7}px) rotate(${a}deg) scale(.97)` : `rotate(${a * .25}deg)`;
-    f.style.opacity = k > 2 ? 0 : 1; f.style.visibility = Math.abs(k) > 3 ? 'hidden' : 'visible'; f.ariaHidden = String(k !== 0);
+    f.style.opacity = k > 2 ? 0 : 1; f.style.visibility = k > 2 || k < -1 ? 'hidden' : 'visible'; f.ariaHidden = String(k !== 0);
   });
   $('compte').textContent = `${ici + 1} / ${photos.length}`; $('avant').disabled = !ici; $('apres').disabled = ici === photos.length - 1;
   $('suite2').hidden = film || !nbV || ici < photos.length - 1;
@@ -784,7 +796,7 @@ function construit(t) {
     const s = Math.max(.001, doux((a - 3.3 - i * .25) / .8)), yb = spots[[0, 8, 14][i]][1]; cires[i].scale.y = s; cires[i].position.y = yb * (1 - s);
   });
   cadeaux.forEach(([g, s], i) => { const k = doux((a - 3.2 - i * .2) / .9); g.visible = k > .002; g.scale.setScalar(Math.max(.001, s * k)); g.position.y = .6 + (1 - k) * 1.6; g.rotation.y = -(1 - k) * 2 });
-  if (a > 5.8 && !pret) { pret = true; document.body.classList.add('deja'); setTimeout(() => document.body.classList.add('fini'), 2500); $('go').disabled = false; info('Fais un vœu, puis passe le doigt sur les flammes pour les souffler.') }
+  if (a > 5.8 && !pret) { pret = true; document.body.classList.add('deja'); setTimeout(() => document.body.classList.add('fini'), 2500); $('go').disabled = false; info('Fais un vœu, puis glisse ta main sur les bougies pour les éteindre.') }
   return a;
 }
 
@@ -817,7 +829,7 @@ function eteins(i) {
 }
 function tombeNuit() {
   nuit = true; tour = 0; const id = ++partie, si = f => () => { if (id === partie && nuit) f() };
-  info(`Chut… lève les yeux, ${nom}.`); $('go').textContent = 'Rallumer les bougies'; document.body.classList.add('nuit');
+  info(`Chut… lève les yeux, ${nom}.`); document.body.classList.add('nuit');
   chercheCoffre().catch(() => {}); cacheRecap(); minuteur = setTimeout(montreRecap, 15000); // le bouton récap arrive 15 s après la dernière bougie
   dans(2.6, si(() => { petales(leger ? 110 : 200, 11, 27); musique(); fusee(0, 21, -8, 0) }));
   const boucle = () => {
@@ -833,14 +845,10 @@ function tombeNuit() {
 const lim = () => Math.min(17, 5 + 9 * cam.aspect);
 function rallume() {
   cacheRecap(); nuit = false; partie++; eteint.fill(0); allumees = N; UT.t0.value = -99; tour = 0;
-  document.body.classList.remove('nuit'); $('go').textContent = 'Souffler les bougies';
-  info('Fais un vœu, puis passe le doigt sur les flammes pour les souffler.');
+  document.body.classList.remove('nuit');
+  info('Fais un vœu, puis glisse ta main sur les bougies pour les éteindre.');
 }
-$('go').onclick = () => {
-  audio(); if (!pret) return; if (nuit) return rallume();
-  souffle(1.3, 700, .5, 'bandpass'); gateau.updateMatrixWorld();
-  spots.forEach((s, i) => { const v = VP.fromArray(fPos, i * 3).applyMatrix4(gateau.matrixWorld), id = partie; dans((v.x + 4) * .13, () => { if (id === partie) eteins(i) }) });
-};
+$('go').onclick = () => { audio(); if (pret && nuit) rallume() };
 const ecran = v => { v.project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] };
 let doigtX = 0, doigtY = 0;
 function passe(e, tap) {
@@ -877,7 +885,8 @@ const TEINTES = [C('#b9c0e6'), C('#8fa3dc'), C('#6b4438'), C('#3a2a30'), C('#ffd
 function image(now) {
   if (innerWidth !== vuW || innerHeight !== vuH) taille(); // certains téléphones annoncent une taille nulle à l'ouverture
   // Derrière la lettre et l'album, le décor avance moins souvent : le défilement et les photos restent fluides
-  nim++; const saut = document.body.classList.contains('album') ? 3 : leger && document.body.classList.contains('mot') ? 2 : 1;
+  nim++; const saut = leger && document.body.classList.contains('mot') ? 2 : 1;
+  if (document.body.classList.contains('album') && !refletNeuf) { if (nuit && sonOn && ac && prochaine && ac.currentTime > prochaine) musique(); av = now; return requestAnimationFrame(image) } // décor immobile derrière les photos, la musique continue
   if (nim % saut) return requestAnimationFrame(image);
   const brut = (now - av) / 1000; av = now; lis = lerp(lis, Math.min(.2, brut), .3); const dt = lis; // pas de temps lissé : pas d'à-coups
   // Qualité ajustée pour viser 60 images/s ; si baisser ne sert à rien (économie de batterie), on revient en arrière
